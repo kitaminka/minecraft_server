@@ -3,6 +3,7 @@
 #include <stdexcept>
 
 #include "log/logger.hpp"
+#include "protocol/types.hpp"
 #include "protocol/byte_reader.hpp"
 
 ByteReader::ByteReader(std::span<const uint8_t> buffer) : buffer(buffer) {}
@@ -17,7 +18,7 @@ uint8_t ByteReader::read_byte() {
 }
 
 int32_t ByteReader::read_varint() {
-  int32_t value = 0;
+  VarInt value = 0;
 
   for (int i = 0; i < 5; i++) {
     uint8_t byte = read_byte();
@@ -25,7 +26,6 @@ int32_t ByteReader::read_varint() {
     value |= static_cast<uint32_t>(byte & 0x7F) << (i * 7);
 
     if ((byte & 0x80) == 0) {
-      logger::debug("Read VarInt: {}", value);
       return value;
     }
   }
@@ -34,7 +34,7 @@ int32_t ByteReader::read_varint() {
 }
 
 std::string ByteReader::read_string(int max_length) {
-  int length = read_varint();
+  VarInt length = read_varint();
 
   if (length < 0 || size_t(length) > remaining() || length > max_length) {
     throw std::runtime_error("Invalid string length");

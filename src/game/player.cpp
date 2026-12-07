@@ -5,6 +5,8 @@
 #include "log/logger.hpp"
 #include "protocol/client_session.hpp"
 #include "protocol/packets/play_packets.hpp"
+#include "world/chunk_structs.hpp"
+#include "world/world.hpp"
 
 void Player::keep_alive() {
   auto now = std::chrono::steady_clock::now();
@@ -41,6 +43,13 @@ Player::Player(ClientSession& session, int32_t entity_id, std::string_view usern
   pos_packet.teleport_id = 1;
   pos_packet.y = 80;
   session.send_packet(pos_packet);
+
+  world::EncodedChunk chunk = world::World::encode_chunk(world::World::get_chunk(0, 0));
+
+ clientbound::ChunkData chunk_packet;
+ chunk_packet.sections_mask = chunk.sections_mask;
+ chunk_packet.data = chunk.data;
+ session.send_packet(chunk_packet);
 }
 
 void Player::handle_packet(int packet_id, ByteReader& reader) {

@@ -4,16 +4,17 @@
 
 #include "protocol/byte_reader.hpp"
 #include "protocol/byte_writer.hpp"
+#include "protocol/types.hpp"
 
 namespace serverbound {
   struct StatusRequest {
-    static constexpr int ID = 0x00;
+    static constexpr VarInt ID = 0x00;
 
     // Does not have any fields
   };
 
   struct PingRequest {
-    static constexpr int ID = 0x01;
+    static constexpr VarInt ID = 0x01;
 
     int64_t timestamp;
 
@@ -23,7 +24,7 @@ namespace serverbound {
 
 namespace clientbound {
   struct StatusResponse {
-    static constexpr int ID = 0x00;
+    static constexpr VarInt ID = 0x00;
 
     std::string_view json_status;
 
@@ -31,7 +32,7 @@ namespace clientbound {
   };
 
   struct PingResponse {
-    static constexpr int ID = 0x01;
+    static constexpr VarInt ID = 0x01;
 
     int64_t timestamp;
 

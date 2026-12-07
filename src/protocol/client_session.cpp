@@ -15,6 +15,7 @@
 #include "protocol/packets/handshaking_packets.hpp"
 #include "protocol/packets/login_packets.hpp"
 #include "protocol/packets/status_packets.hpp"
+#include "protocol/types.hpp"
 
 ClientSession::ClientSession(TcpConnection& connection, Callbacks callbacks) : connection(connection), callbacks(std::move(callbacks)) {}
 
@@ -23,7 +24,7 @@ int ClientSession::on_data(std::span<const uint8_t> buffer) {
   int bytes_consumed = 0;
 
   while (reader.remaining() > 0) {
-    int32_t raw_length = 0;
+    VarInt raw_length = 0;
     try {
       raw_length = reader.read_varint();
     } catch (const std::exception& e) {
@@ -45,7 +46,7 @@ int ClientSession::on_data(std::span<const uint8_t> buffer) {
     }
 
     int id_start = reader.get_pos();
-    int packet_id = 0;
+    VarInt packet_id = 0;
     try {
       packet_id = reader.read_varint();
     } catch (const std::exception& e) {

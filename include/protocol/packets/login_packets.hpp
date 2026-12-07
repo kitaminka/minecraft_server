@@ -2,12 +2,13 @@
 
 #include "protocol/byte_reader.hpp"
 #include "protocol/byte_writer.hpp"
+#include "protocol/types.hpp"
 
 #include <string>
 
 namespace serverbound {
   struct LoginStart {
-    static constexpr int ID = 0x00;
+    static constexpr VarInt ID = 0x00;
 
     std::string username;
 
@@ -17,7 +18,7 @@ namespace serverbound {
 
 namespace clientbound {
   struct LoginSuccess {
-    static constexpr int ID = 0x02;
+    static constexpr VarInt ID = 0x02;
 
     std::string uuid;
     std::string username;

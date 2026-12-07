@@ -1,6 +1,8 @@
 #pragma once
 
 #include "protocol/byte_reader.hpp"
+#include "protocol/types.hpp"
+
 #include <cstdint>
 #include <string>
 
@@ -8,7 +10,7 @@ enum class Intent { Status = 1, Login = 2 };
 
 namespace serverbound {
   struct Intention {
-    static constexpr int ID = 0x00;
+    static constexpr VarInt ID = 0x00;
 
     static constexpr int MAX_SERVER_ADDRESS_LENGTH = 200;
 

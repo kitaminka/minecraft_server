@@ -1,0 +1,31 @@
+#pragma once
+
+#include "constants.hpp"
+#include "../protocol/types.hpp"
+
+#include <cstdint>
+#include <memory>
+#include <array>
+#include <vector>
+
+namespace world {
+struct ChunkSection {
+  std::array<uint16_t, SECTION_BLOCK_COUNT> blocks{0};
+  std::array<uint8_t, SECTION_BLOCK_COUNT> block_light{0};
+  std::array<uint8_t, SECTION_BLOCK_COUNT> sky_light{0}; // Optional, only in overworld
+};
+
+struct Chunk {
+  std::array<std::unique_ptr<ChunkSection>, SECTION_COUNT> sections;
+  std::array<uint8_t, SECTION_BIOME_COUNT> biomes;
+
+  Chunk() {
+    biomes.fill(1); // Plains biome
+  }
+};
+
+struct EncodedChunk {
+  VarInt sections_mask{0};
+  std::vector<uint8_t> data;
+};
+}

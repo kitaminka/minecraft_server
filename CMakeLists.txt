@@ -34,4 +34,5 @@ target_sources(minecraft_server
     src/protocol/client_session.cpp
     src/game/game_server.cpp
     src/game/player.cpp
+    src/world/world.cpp
 )
