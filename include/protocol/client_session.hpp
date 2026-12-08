@@ -17,8 +17,9 @@ public:
     // In Status state
     std::function<std::string()> on_status_request; // Returns JSON status data
 
-    // In Play state
-    std::function<bool(ClientSession& session, std::string_view username)> on_login; // Returns whether login was successful
+    std::function<void(int fd)> on_play_start;
+
+    std::function<bool(ClientSession& session, std::string_view username)> on_login_packet; // Returns whether login was successful
     std::function<void(int fd, int packet_id, ByteReader& reader)> on_play_packet;
   };
 

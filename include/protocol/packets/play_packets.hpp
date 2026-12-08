@@ -113,4 +113,54 @@ namespace clientbound {
       writer.write_varint(block_entity_count);
     }
   };
+
+  struct PlayerListItem {
+    static constexpr VarInt ID = 0x2E;
+
+    enum class Action : VarInt { AddPlayer, UpdateGamemode, UpdateLatency, UpdateDisplayName, RemovePlayer };
+
+    Action action{PlayerListItem::Action::AddPlayer};
+
+    std::vector<ListPlayer> players;
+
+    void write(ByteWriter& writer) const {
+      writer.write_varint(VarInt(action));
+      writer.write_varint(players.size());
+      for (auto& player : players) {
+        writer.write_bytes(player.uuid);
+        writer.write_string(player.name);
+        writer.write_varint(player.gamemode);
+        writer.write_varint(player.prop_count);
+        writer.write_varint(player.ping);
+        writer.write_bool(player.has_display_name);
+      }
+    }
+  };
+
+  struct SpawnPlayer {
+    static constexpr VarInt ID = 0x05;
+
+    VarInt entity_id;
+    UUID player_uuid;
+
+    double x{0};
+    double y{0};
+    double z{0};
+
+    uint8_t yaw{0};
+    uint8_t pitch{0};
+
+    // TODO: Add entity metadata
+
+    void write(ByteWriter& writer) const {
+      writer.write_varint(entity_id);
+      writer.write_bytes(player_uuid);
+      writer.write_double(x);
+      writer.write_double(y);
+      writer.write_double(z);
+      writer.write_byte(yaw);
+      writer.write_byte(pitch);
+      writer.write_byte(0xFF); // End of entity metadata
+    }
+  };
 }

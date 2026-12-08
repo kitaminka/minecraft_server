@@ -1,13 +1,16 @@
-#include <chrono>
-#include <cstdint>
-
 #include "game/player.hpp"
+#include "game/game_server.hpp"
 #include "log/logger.hpp"
 #include "protocol/client_session.hpp"
 #include "protocol/packets/play_packets.hpp"
 #include "protocol/types.hpp"
 #include "world/chunk.hpp"
 #include "world/world.hpp"
+
+#include <chrono>
+#include <cstdint>
+#include <bitset>
+#include <iostream>
 
 void Player::keep_alive() {
   auto now = std::chrono::steady_clock::now();
@@ -32,7 +35,9 @@ void Player::send_keep_alive(std::chrono::steady_clock::time_point now) {
 }
 
 Player::Player(ClientSession& session, int32_t entity_id, std::string_view username, UUID uuid)
-    : entity_id(entity_id), username(username), uuid(uuid), session(session) {
+    : entity_id(entity_id), username(username), uuid(uuid), session(session) {}
+
+void Player::spawn() {
   clientbound::JoinGame join_packet;
   join_packet.entity_id = entity_id;
   session.send_packet(join_packet);
@@ -51,6 +56,21 @@ Player::Player(ClientSession& session, int32_t entity_id, std::string_view usern
   chunk_packet.sections_mask = chunk.sections_mask;
   chunk_packet.data = chunk.data;
   session.send_packet(chunk_packet);
+
+  std::string username = "Test_player";
+  UUID uuid = GameServer::username_to_uuid(username);
+
+  clientbound::PlayerListItem player_list;
+  player_list.action = clientbound::PlayerListItem::Action::AddPlayer;
+  player_list.players.push_back({.uuid = uuid, .name = username});
+  session.send_packet(player_list);
+
+  clientbound::SpawnPlayer spawn_player;
+  spawn_player.player_uuid = uuid;
+  spawn_player.entity_id = 33;
+  spawn_player.x = 1;
+  spawn_player.y = 35;
+  session.send_packet(spawn_player);
 }
 
 void Player::handle_packet(int packet_id, ByteReader& reader) {

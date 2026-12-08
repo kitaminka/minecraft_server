@@ -163,8 +163,9 @@ void ClientSession::handle_ping_request(ByteReader& reader) {
 void ClientSession::handle_login_start(ByteReader& reader) {
   serverbound::LoginStart packet = serverbound::LoginStart::read(reader);
 
-  if (callbacks.on_login(*this, packet.username)) {
+  if (callbacks.on_login_packet(*this, packet.username)) {
     state = State::Play;
+    callbacks.on_play_start(get_fd());
   } else {
     close();
   }

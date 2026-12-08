@@ -12,6 +12,8 @@ class Player {
 public:
   Player(ClientSession& session, int32_t entity_id, std::string_view username, UUID uuid);
 
+  void spawn();
+
   void keep_alive();
 
   void handle_packet(int packet_id, ByteReader& reader);

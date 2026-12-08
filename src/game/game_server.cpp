@@ -22,8 +22,7 @@ void GameServer::keep_alive_callback() {
   }
 }
 
-// TODO Rewrite this so play packets are not sent before client sessions sets state to play
-bool GameServer::add_player(ClientSession& session, std::string_view username) {
+bool GameServer::login_player(ClientSession& session, std::string_view username) {
   UUID uuid = username_to_uuid(username);
 
   std::string uuid_str = uuid_to_str(uuid);
@@ -37,6 +36,13 @@ bool GameServer::add_player(ClientSession& session, std::string_view username) {
   fd_to_entity_id.insert({session.get_fd(), entity_id});
 
   return true;
+}
+
+void GameServer::spawn_player(int fd) {
+  auto it = fd_to_entity_id.find(fd);
+  if (it == fd_to_entity_id.end())
+    return;
+  players.at(it->second).spawn();
 }
 
 // Can be called without player created

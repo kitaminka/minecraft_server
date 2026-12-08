@@ -14,14 +14,15 @@ public:
   GameServer(Epoll& epoll);
   ~GameServer();
 
-  bool add_player(ClientSession& session, std::string_view nickname);
+  bool login_player(ClientSession& session, std::string_view nickname);
+  void spawn_player(int fd);
   void remove_player(int fd);
 
   void player_handle_packet(int fd, int packet_id, ByteReader& reader);
   std::string get_status_json();
 
-  UUID username_to_uuid(std::string_view username);
-  std::string uuid_to_str(const UUID& uuid);
+  static UUID username_to_uuid(std::string_view username);
+  static std::string uuid_to_str(const UUID& uuid);
 
 private:
   std::unordered_map<int32_t, Player> players;
