@@ -1,9 +1,9 @@
 #pragma once
 
 namespace world {
-  constexpr int MAX_HEIGHT = 256;
-  constexpr int SECTION_SIZE = 16;
-  constexpr int SECTION_COUNT = MAX_HEIGHT / SECTION_SIZE;
-  constexpr int SECTION_BIOME_COUNT = SECTION_SIZE * SECTION_SIZE;
-  constexpr int SECTION_BLOCK_COUNT = SECTION_SIZE * SECTION_SIZE * SECTION_SIZE;
+constexpr int MAX_HEIGHT = 256;
+constexpr int SECTION_SIZE = 16;
+constexpr int SECTION_COUNT = MAX_HEIGHT / SECTION_SIZE;
+constexpr int SECTION_BIOME_COUNT = SECTION_SIZE * SECTION_SIZE;
+constexpr int SECTION_BLOCK_COUNT = SECTION_SIZE * SECTION_SIZE * SECTION_SIZE;
 }

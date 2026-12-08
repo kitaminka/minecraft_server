@@ -2,12 +2,12 @@
 #include "log/logger.hpp"
 #include "protocol/byte_writer.hpp"
 #include "protocol/constants.hpp"
-#include "world/chunk_structs.hpp"
+#include "world/chunk.hpp"
 #include "world/constants.hpp"
 
 #include <bitset>
-#include <iostream>
 #include <cstdint>
+#include <iostream>
 #include <memory>
 #include <vector>
 
@@ -27,13 +27,14 @@ Chunk World::get_chunk(int chunk_x, int chunk_y) {
   return chunk;
 }
 
-EncodedChunk World::encode_chunk(const Chunk &chunk) {
+EncodedChunk World::encode_chunk(const Chunk& chunk) {
   EncodedChunk encoded_chunk;
   ByteWriter writer(encoded_chunk.data);
 
   for (int i = 0; i < chunk.sections.size(); i++) {
     auto& section = chunk.sections.at(i);
-    if (section.get() == nullptr) continue;
+    if (section.get() == nullptr)
+      continue;
 
     encoded_chunk.sections_mask |= 1 << i;
 

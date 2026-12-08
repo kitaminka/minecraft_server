@@ -1,21 +1,18 @@
-#include <cstddef>
-#include <cstdint>
-#include <exception>
-#include <format>
-#include <openssl/evp.h>
-#include <openssl/md5.h>
-#include <span>
-#include <string>
-#include <string_view>
-
+#include "protocol/client_session.hpp"
 #include "log/logger.hpp"
 #include "network/tcp_connection.hpp"
 #include "protocol/byte_reader.hpp"
-#include "protocol/client_session.hpp"
 #include "protocol/packets/handshaking_packets.hpp"
 #include "protocol/packets/login_packets.hpp"
 #include "protocol/packets/status_packets.hpp"
 #include "protocol/types.hpp"
+
+#include <cstddef>
+#include <cstdint>
+#include <exception>
+#include <format>
+#include <span>
+#include <string>
 
 ClientSession::ClientSession(TcpConnection& connection, Callbacks callbacks) : connection(connection), callbacks(std::move(callbacks)) {}
 
@@ -35,7 +32,7 @@ int ClientSession::on_data(std::span<const uint8_t> buffer) {
 
     if (raw_length <= 0) {
       logger::error("Client sent invalid packet length: {}", raw_length);
-      connection.close();
+      close();
       break;
     }
 
@@ -51,7 +48,7 @@ int ClientSession::on_data(std::span<const uint8_t> buffer) {
       packet_id = reader.read_varint();
     } catch (const std::exception& e) {
       logger::error("Failed to read packet ID: {}", e.what());
-      connection.close();
+      close();
       break;
     }
     logger::debug("Got packet with ID: {}", packet_id);
@@ -59,7 +56,7 @@ int ClientSession::on_data(std::span<const uint8_t> buffer) {
 
     if (id_length > packet_length) {
       logger::error("Received packet length smaller than packet ID");
-      connection.close();
+      close();
       break;
     }
 
@@ -71,7 +68,7 @@ int ClientSession::on_data(std::span<const uint8_t> buffer) {
       handle_packet_data(packet_id, data_reader);
     } catch (const std::exception& e) {
       logger::error("Failed to handle packet: {} {}", packet_id, e.what());
-      connection.close();
+      close();
       break;
     }
 
@@ -166,39 +163,14 @@ void ClientSession::handle_ping_request(ByteReader& reader) {
 void ClientSession::handle_login_start(ByteReader& reader) {
   serverbound::LoginStart packet = serverbound::LoginStart::read(reader);
 
-  std::string uuid = username_to_uuid(packet.username);
-
-  logger::debug("Connected player: {} {}", packet.username, uuid);
-
-  state = State::Play;
-
-  clientbound::LoginSuccess response_packet = {.uuid = uuid, .username = packet.username};
-  send_packet(response_packet);
-
-  callbacks.on_login(*this, packet.username, uuid);
+  if (callbacks.on_login(*this, packet.username)) {
+    state = State::Play;
+  } else {
+    close();
+  }
 }
 
 void ClientSession::send_raw(std::span<uint8_t> outgoing) { connection.send(outgoing); }
-
-// https://minecraft.wiki/w/UUID#Player_UUID
-std::string ClientSession::username_to_uuid(std::string_view username) {
-  std::string str = std::format("OfflinePlayer:{}", username);
-
-  unsigned char hash[MD5_DIGEST_LENGTH];
-
-  EVP_Q_digest(NULL, "MD5", NULL, str.c_str(), str.size(), hash, NULL);
-
-  hash[6] = (hash[6] & 0x0F) | 0x30;
-  hash[8] = (hash[8] & 0x3F) | 0x80;
-
-  return std::format("{:02x}{:02x}{:02x}{:02x}-"
-                     "{:02x}{:02x}-"
-                     "{:02x}{:02x}-"
-                     "{:02x}{:02x}-"
-                     "{:02x}{:02x}{:02x}{:02x}{:02x}{:02x}",
-                     hash[0], hash[1], hash[2], hash[3], hash[4], hash[5], hash[6], hash[7], hash[8], hash[9], hash[10], hash[11], hash[12],
-                     hash[13], hash[14], hash[15]);
-}
 
 int ClientSession::get_fd() { return connection.ufd.get_fd(); }
 

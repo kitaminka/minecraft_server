@@ -14,7 +14,7 @@ class TcpServer : public IEpollHandler {
 public:
   struct Callbacks {
     std::function<void(TcpConnection& connection)> on_connect;
-    std::function<int(int fd, std::span<const uint8_t> data)> on_data;
+    std::function<int(int fd, std::span<const uint8_t> data)> on_data; // Returns consumed byte count
     std::function<void(int fd)> on_disconnect;
   };
 

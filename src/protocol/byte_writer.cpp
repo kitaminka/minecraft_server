@@ -22,9 +22,7 @@ void ByteWriter::write_string(std::string_view value) {
   buffer.insert(buffer.end(), value.begin(), value.end());
 }
 
-void ByteWriter::write_bytes(std::span<const uint8_t> value) {
-  buffer.insert(buffer.end(), value.begin(), value.end());
-}
+void ByteWriter::write_bytes(std::span<const uint8_t> value) { buffer.insert(buffer.end(), value.begin(), value.end()); }
 
 void ByteWriter::write_long(int64_t value) { write_be(std::bit_cast<uint64_t>(value), sizeof(value)); }
 

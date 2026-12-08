@@ -2,6 +2,7 @@
 
 #include "protocol/byte_reader.hpp"
 #include "protocol/client_session.hpp"
+#include "protocol/types.hpp"
 
 #include <cstdint>
 #include <string>
@@ -9,7 +10,7 @@
 
 class Player {
 public:
-  Player(ClientSession& session, int32_t entity_id, std::string_view username, std::string_view uuid);
+  Player(ClientSession& session, int32_t entity_id, std::string_view username, UUID uuid);
 
   void keep_alive();
 
@@ -20,7 +21,7 @@ private:
 
   int32_t entity_id;
   std::string username;
-  std::string uuid;
+  UUID uuid;
 
   std::chrono::steady_clock::time_point last_keep_alive{std::chrono::steady_clock::now()};
   bool keep_alive_replied{true};

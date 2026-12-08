@@ -1,7 +1,7 @@
 #pragma once
 
-#include "protocol/byte_writer.hpp"
 #include "protocol/byte_reader.hpp"
+#include "protocol/byte_writer.hpp"
 #include "protocol/types.hpp"
 
 #include <cstdint>

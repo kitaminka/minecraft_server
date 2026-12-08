@@ -3,9 +3,9 @@
 #include "protocol/types.hpp"
 
 #include <cstdint>
+#include <span>
 #include <string_view>
 #include <vector>
-#include <span>
 
 class ByteWriter {
 public:

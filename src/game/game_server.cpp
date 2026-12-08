@@ -1,7 +1,12 @@
 #include "game/game_server.hpp"
 #include "game/player.hpp"
 #include "io/timer.hpp"
+#include "log/logger.hpp"
 #include "protocol/client_session.hpp"
+#include "protocol/packets/login_packets.hpp"
+#include "protocol/types.hpp"
+
+#include <openssl/evp.h>
 
 #include <chrono>
 #include <cstdint>
@@ -17,10 +22,21 @@ void GameServer::keep_alive_callback() {
   }
 }
 
-void GameServer::add_player(ClientSession& session, std::string_view nickname, std::string_view uuid) {
+// TODO Rewrite this so play packets are not sent before client sessions sets state to play
+bool GameServer::add_player(ClientSession& session, std::string_view username) {
+  UUID uuid = username_to_uuid(username);
+
+  std::string uuid_str = uuid_to_str(uuid);
+
+  clientbound::LoginSuccess response_packet = {.uuid = uuid_str, .username = std::string(username)};
+  session.send_packet(response_packet);
+
+  logger::info("Connected player: {} {}", username, uuid_str);
   int32_t entity_id = get_entity_id();
-  players.insert({entity_id, Player(session, entity_id, nickname, uuid)});
+  players.insert({entity_id, Player(session, entity_id, username, uuid)});
   fd_to_entity_id.insert({session.get_fd(), entity_id});
+
+  return true;
 }
 
 // Can be called without player created
@@ -64,4 +80,28 @@ std::string GameServer::get_status_json() {
   })json";
 
   return status;
+}
+
+// https://minecraft.wiki/w/UUID#Player_UUID
+UUID GameServer::username_to_uuid(std::string_view username) {
+  std::string str = std::format("OfflinePlayer:{}", username);
+
+  UUID uuid;
+
+  EVP_Q_digest(nullptr, "MD5", nullptr, str.c_str(), str.size(), uuid.data(), nullptr);
+
+  uuid[6] = (uuid[6] & 0x0F) | 0x30;
+  uuid[8] = (uuid[8] & 0x3F) | 0x80;
+
+  return uuid;
+}
+
+std::string GameServer::uuid_to_str(const UUID &uuid) {
+  return std::format("{:02x}{:02x}{:02x}{:02x}-"
+                     "{:02x}{:02x}-"
+                     "{:02x}{:02x}-"
+                     "{:02x}{:02x}-"
+                     "{:02x}{:02x}{:02x}{:02x}{:02x}{:02x}",
+                     uuid[0], uuid[1], uuid[2], uuid[3], uuid[4], uuid[5], uuid[6], uuid[7], uuid[8], uuid[9], uuid[10], uuid[11], uuid[12],
+                     uuid[13], uuid[14], uuid[15]);
 }

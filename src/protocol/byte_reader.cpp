@@ -3,8 +3,8 @@
 #include <stdexcept>
 
 #include "log/logger.hpp"
-#include "protocol/types.hpp"
 #include "protocol/byte_reader.hpp"
+#include "protocol/types.hpp"
 
 ByteReader::ByteReader(std::span<const uint8_t> buffer) : buffer(buffer) {}
 

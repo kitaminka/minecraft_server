@@ -15,10 +15,10 @@ class ClientSession {
 public:
   struct Callbacks {
     // In Status state
-    std::function<std::string()> on_status_request;
+    std::function<std::string()> on_status_request; // Returns JSON status data
 
     // In Play state
-    std::function<void(ClientSession& session, std::string_view username, std::string_view uuid)> on_login;
+    std::function<bool(ClientSession& session, std::string_view username)> on_login; // Returns whether login was successful
     std::function<void(int fd, int packet_id, ByteReader& reader)> on_play_packet;
   };
 
@@ -66,8 +66,6 @@ private:
 
   // state: Login
   void handle_login_start(ByteReader& reader);
-
-  std::string username_to_uuid(std::string_view username);
 
   void send_raw(std::span<uint8_t> outgoing);
 };

@@ -16,7 +16,7 @@ private:
 
 namespace logger {
 template <typename... Args> void debug(std::format_string<Args...> fmt, Args&&... args) {
-  // Logger::instance().log(LogLevel::DEBUG, std::format(fmt, std::forward<Args>(args)...));
+  Logger::instance().log(LogLevel::DEBUG, std::format(fmt, std::forward<Args>(args)...));
 }
 
 template <typename... Args> void info(std::format_string<Args...> fmt, Args&&... args) {
