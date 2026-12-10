@@ -1,20 +1,44 @@
 #pragma once
 
+#include <condition_variable>
 #include <format>
+#include <fstream>
+#include <mutex>
+#include <stop_token>
+#include <string_view>
 #include <string>
+#include <thread>
+#include <vector>
 
 enum class LogLevel { DEBUG, INFO, ERROR };
 
 class Logger {
 public:
   static Logger& instance();
-  void log(LogLevel level, const std::string& message);
+
+  void start();
+  void stop();
+  void log(LogLevel level, std::string_view message);
 
 private:
+  static constexpr std::string_view LOG_FILE = "latest.log";
+
   std::string_view level_to_str(LogLevel level);
+
+  void worker_loop(std::stop_token stop_token);
+
+  std::mutex mutex;
+  std::condition_variable_any cv;
+
+  std::vector<std::string> buffer;
+  std::ofstream file;
+
+  std::jthread worker;
 };
 
 namespace logger {
+void start_logger();
+
 template <typename... Args> void debug(std::format_string<Args...> fmt, Args&&... args) {
   Logger::instance().log(LogLevel::DEBUG, std::format(fmt, std::forward<Args>(args)...));
 }

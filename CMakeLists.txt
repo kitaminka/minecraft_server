@@ -41,7 +41,10 @@ add_executable(minecraft_server
     src/main.cpp
 )
 
-target_link_libraries(ms_log PUBLIC ms_options)
+target_link_libraries(ms_log
+    PUBLIC ms_options
+    PRIVATE Threads::Threads
+)
 target_link_libraries(ms_io
     PUBLIC ms_options
     PRIVATE ms_log
@@ -64,5 +67,5 @@ target_link_libraries(ms_world
 )
 
 target_link_libraries(minecraft_server
-    PRIVATE ms_game ms_network ms_io ms_protocol Threads::Threads
+    PRIVATE ms_game ms_network ms_io ms_protocol
 )

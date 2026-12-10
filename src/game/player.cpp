@@ -93,7 +93,7 @@ void Player::handle_keep_alive(ByteReader& reader) {
     return;
   }
 
-  logger::debug("{} player succesfully replied to keep alive", username);
+  logger::debug("{} player successfully replied to keep alive", username);
   keep_alive_replied = true;
 }
 

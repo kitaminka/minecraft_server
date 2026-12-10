@@ -1,6 +1,7 @@
 #include "application.hpp"
 #include "game/game_server.hpp"
 #include "io/signal_handler.hpp"
+#include "log/logger.hpp"
 #include "network/tcp_connection.hpp"
 #include "network/tcp_server.hpp"
 #include "protocol/client_session.hpp"
@@ -8,6 +9,7 @@
 Application::Application() : epoll(), signal_handler(epoll), game_server(epoll), tcp_server(epoll, 25565, create_tcp_server_callbacks()) {}
 
 void Application::start() {
+  logger::start_logger();
   tcp_server.start();
   epoll.start_loop();
 }
