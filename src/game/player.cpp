@@ -7,9 +7,9 @@
 #include "world/chunk.hpp"
 #include "world/world.hpp"
 
+#include <bitset>
 #include <chrono>
 #include <cstdint>
-#include <bitset>
 #include <iostream>
 
 void Player::keep_alive() {

@@ -7,35 +7,35 @@
 #include "protocol/types.hpp"
 
 namespace serverbound {
-  struct StatusRequest {
-    static constexpr VarInt ID = 0x00;
+struct StatusRequest {
+  static constexpr VarInt ID = 0x00;
 
-    // Does not have any fields
-  };
+  // Does not have any fields
+};
 
-  struct PingRequest {
-    static constexpr VarInt ID = 0x01;
+struct PingRequest {
+  static constexpr VarInt ID = 0x01;
 
-    int64_t timestamp;
+  int64_t timestamp;
 
-    static PingRequest read(ByteReader& reader) { return {.timestamp = reader.read_long()}; }
-  };
+  static PingRequest read(ByteReader& reader) { return {.timestamp = reader.read_long()}; }
+};
 }
 
 namespace clientbound {
-  struct StatusResponse {
-    static constexpr VarInt ID = 0x00;
+struct StatusResponse {
+  static constexpr VarInt ID = 0x00;
 
-    std::string_view json_status;
+  std::string_view json_status;
 
-    void write(ByteWriter& writer) const { writer.write_string(json_status); }
-  };
+  void write(ByteWriter& writer) const { writer.write_string(json_status); }
+};
 
-  struct PingResponse {
-    static constexpr VarInt ID = 0x01;
+struct PingResponse {
+  static constexpr VarInt ID = 0x01;
 
-    int64_t timestamp;
+  int64_t timestamp;
 
-    void write(ByteWriter& writer) const { writer.write_long(timestamp); }
-  };
+  void write(ByteWriter& writer) const { writer.write_long(timestamp); }
+};
 }

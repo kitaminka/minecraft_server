@@ -7,25 +7,25 @@
 #include <string>
 
 namespace serverbound {
-  struct LoginStart {
-    static constexpr VarInt ID = 0x00;
+struct LoginStart {
+  static constexpr VarInt ID = 0x00;
 
-    std::string username;
+  std::string username;
 
-    static LoginStart read(ByteReader& reader) { return {.username = reader.read_string(16)}; }
-  };
+  static LoginStart read(ByteReader& reader) { return {.username = reader.read_string(16)}; }
+};
 }
 
 namespace clientbound {
-  struct LoginSuccess {
-    static constexpr VarInt ID = 0x02;
+struct LoginSuccess {
+  static constexpr VarInt ID = 0x02;
 
-    std::string uuid;
-    std::string username;
+  std::string uuid;
+  std::string username;
 
-    void write(ByteWriter& writer) const {
-      writer.write_string(uuid);
-      writer.write_string(username);
-    }
-  };
+  void write(ByteWriter& writer) const {
+    writer.write_string(uuid);
+    writer.write_string(username);
+  }
+};
 }

@@ -1,38 +1,68 @@
 cmake_minimum_required(VERSION 3.23)
+
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(THREADS_PREFER_PTHREAD_FLAG TRUE)
-set (CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 project(minecraft_server)
 
-add_executable(minecraft_server)
+find_package(Threads REQUIRED)
+find_package(OpenSSL REQUIRED)
 
-find_package(Threads)
-find_package(OpenSSL)
-target_link_libraries(minecraft_server PRIVATE Threads::Threads OpenSSL::Crypto)
+add_library(ms_options INTERFACE)
+target_compile_options(ms_options INTERFACE -Wall -Wextra -Wpedantic -Wold-style-cast)
+target_include_directories(ms_options INTERFACE include)
 
-target_compile_options(minecraft_server PRIVATE -Wall -Wextra -Wpedantic -Wold-style-cast)
-
-target_include_directories(minecraft_server
-  PRIVATE
-    include
-)
-
-target_sources(minecraft_server
-  PRIVATE
-    src/main.cpp
-    src/network/tcp_server.cpp
-    src/network/tcp_connection.cpp
-    src/io/unique_fd.cpp
+add_library(ms_log STATIC src/log/logger.cpp)
+add_library(ms_io STATIC
     src/io/epoll.cpp
-    src/io/timer.cpp
-    src/application.cpp
-    src/log/logger.cpp
+    src/io/unique_fd.cpp
     src/io/signal_handler.cpp
+    src/io/timer.cpp
+)
+add_library(ms_network STATIC
+    src/network/tcp_connection.cpp
+    src/network/tcp_server.cpp
+)
+add_library(ms_protocol STATIC
     src/protocol/byte_reader.cpp
     src/protocol/byte_writer.cpp
     src/protocol/client_session.cpp
+)
+add_library(ms_game STATIC
     src/game/game_server.cpp
     src/game/player.cpp
-    src/world/world.cpp
+)
+add_library(ms_world STATIC src/world/world.cpp)
+
+add_executable(minecraft_server
+    src/application.cpp
+    src/main.cpp
+)
+
+target_link_libraries(ms_log PUBLIC ms_options)
+target_link_libraries(ms_io
+    PUBLIC ms_options
+    PRIVATE ms_log
+)
+target_link_libraries(ms_network
+    PUBLIC ms_options ms_io
+    PRIVATE ms_log
+)
+target_link_libraries(ms_protocol
+    PUBLIC ms_options ms_network
+    PRIVATE ms_log
+)
+target_link_libraries(ms_game
+    PUBLIC ms_options ms_protocol ms_io
+    PRIVATE ms_log ms_world OpenSSL::Crypto
+)
+target_link_libraries(ms_world
+    PUBLIC ms_options ms_protocol
+    PRIVATE ms_log
+)
+
+target_link_libraries(minecraft_server
+    PRIVATE ms_game ms_network ms_io ms_protocol Threads::Threads
 )

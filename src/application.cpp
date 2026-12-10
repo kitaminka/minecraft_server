@@ -30,8 +30,9 @@ TcpServer::Callbacks Application::create_tcp_server_callbacks() {
 }
 
 ClientSession::Callbacks Application::create_client_session_callbacks() {
-  return {.on_status_request = [this]() { return game_server.get_status_json(); },
-          .on_play_start = [this](int fd) { game_server.spawn_player(fd); },
-          .on_login_packet = [this](ClientSession& session, std::string_view username) { return game_server.login_player(session, username); },
-          .on_play_packet = [this](int fd, int packet_id, ByteReader& reader) { game_server.player_handle_packet(fd, packet_id, reader); }};
+  return {
+      .on_status_request = [this]() { return game_server.get_status_json(); },
+      .on_play_start = [this](int fd) { game_server.spawn_player(fd); },
+      .on_login_packet = [this](ClientSession& session, std::string_view username) { return game_server.login_player(session, username); },
+      .on_play_packet = [this](int fd, int packet_id, ByteReader& reader) { game_server.player_handle_packet(fd, packet_id, reader); }};
 }

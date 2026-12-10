@@ -1,12 +1,12 @@
+#include "io/signal_handler.hpp"
+#include "io/epoll.hpp"
+#include "io/unique_fd.hpp"
+#include "log/logger.hpp"
+
 #include <csignal>
 #include <string.h>
 #include <sys/signalfd.h>
 #include <unistd.h>
-
-#include "io/epoll.hpp"
-#include "io/signal_handler.hpp"
-#include "io/unique_fd.hpp"
-#include "log/logger.hpp"
 
 SignalHandler::SignalHandler(Epoll& epoll) : epoll(epoll) {
   sigset_t sigmask;

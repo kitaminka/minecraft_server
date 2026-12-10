@@ -1,8 +1,8 @@
 #pragma once
 
+#include "network/tcp_connection.hpp"
 #include "protocol/byte_reader.hpp"
 #include "protocol/byte_writer.hpp"
-#include "network/tcp_connection.hpp"
 
 #include <cstdint>
 #include <span>
@@ -43,6 +43,7 @@ public:
   }
 
   void close();
+
 private:
   State state{State::Handshaking};
 

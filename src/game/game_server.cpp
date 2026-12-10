@@ -102,7 +102,7 @@ UUID GameServer::username_to_uuid(std::string_view username) {
   return uuid;
 }
 
-std::string GameServer::uuid_to_str(const UUID &uuid) {
+std::string GameServer::uuid_to_str(const UUID& uuid) {
   return std::format("{:02x}{:02x}{:02x}{:02x}-"
                      "{:02x}{:02x}-"
                      "{:02x}{:02x}-"

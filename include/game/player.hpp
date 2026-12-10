@@ -4,9 +4,9 @@
 #include "protocol/client_session.hpp"
 #include "protocol/types.hpp"
 
+#include <chrono>
 #include <cstdint>
 #include <string>
-#include <chrono>
 
 class Player {
 public:
@@ -24,6 +24,12 @@ private:
   int32_t entity_id;
   std::string username;
   UUID uuid;
+
+  double x{0};
+  double y{0};
+  double z{0};
+  float raw{0};
+  float pitch{0};
 
   std::chrono::steady_clock::time_point last_keep_alive{std::chrono::steady_clock::now()};
   bool keep_alive_replied{true};
