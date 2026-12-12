@@ -6,8 +6,8 @@ Game server for Minecraft: Java Edition 1.12.2 version.
 
 ```bash
 sudo pacman -S --needed cmake ninja clang openssl
-CXX=clang++ cmake -B build -G Ninja
-cmake --build build && ./build/minecraft_server
+cmake --preset release
+cmake --build --preset release && ./build/minecraft_server
 ```
 
 ## Disclaimer
