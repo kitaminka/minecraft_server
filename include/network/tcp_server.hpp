@@ -32,7 +32,7 @@ public:
 private:
   static constexpr int LISTEN_QUEUE_SIZE = 128;
 
-  int port{0};
+  uint16_t port{0};
 
   Epoll& epoll;
 

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "config/config.hpp"
 #include "game/game_server.hpp"
 #include "io/epoll.hpp"
 #include "io/signal_handler.hpp"
@@ -15,6 +16,7 @@ public:
   void stop();
 
 private:
+  config::ServerConfig config;
   Epoll epoll;
   SignalHandler signal_handler;
   GameServer game_server;

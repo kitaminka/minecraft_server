@@ -1,5 +1,6 @@
 #pragma once
 
+#include "config/config.hpp"
 #include "game/player.hpp"
 #include "io/timer.hpp"
 #include "protocol/client_session.hpp"
@@ -11,7 +12,7 @@
 
 class GameServer {
 public:
-  GameServer(Epoll& epoll);
+  GameServer(const config::ServerConfig& config, Epoll& epoll);
   ~GameServer();
 
   bool login_player(ClientSession& session, std::string_view nickname);
@@ -28,6 +29,7 @@ private:
   std::unordered_map<int32_t, Player> players;
   std::unordered_map<int, int32_t> fd_to_entity_id;
 
+  const config::ServerConfig& config;
   Epoll& epoll;
   Timer keep_alive_timer;
 

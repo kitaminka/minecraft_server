@@ -9,12 +9,14 @@ project(minecraft_server LANGUAGES CXX)
 
 find_package(Threads REQUIRED)
 find_package(OpenSSL REQUIRED)
+find_package(nlohmann_json REQUIRED)
 
 add_library(ms_options INTERFACE)
-target_compile_options(ms_options INTERFACE -Wall -Wextra -Wpedantic -Wold-style-cast)
+target_compile_options(ms_options INTERFACE -Wall -Wextra -Werror=return-type -Wpedantic -Wold-style-cast)
 target_include_directories(ms_options INTERFACE include)
 
 add_library(ms_log STATIC src/log/logger.cpp)
+add_library(ms_config STATIC src/config/config.cpp)
 add_library(ms_io STATIC
     src/io/epoll.cpp
     src/io/unique_fd.cpp
@@ -45,6 +47,9 @@ target_link_libraries(ms_log
     PUBLIC ms_options
     PRIVATE Threads::Threads
 )
+target_link_libraries(ms_config
+    PUBLIC ms_options
+)
 target_link_libraries(ms_io
     PUBLIC ms_options
     PRIVATE ms_log
@@ -58,8 +63,8 @@ target_link_libraries(ms_protocol
     PRIVATE ms_log
 )
 target_link_libraries(ms_game
-    PUBLIC ms_options ms_protocol ms_io
-    PRIVATE ms_log ms_world OpenSSL::Crypto
+    PUBLIC ms_options ms_protocol ms_io ms_config
+    PRIVATE ms_log ms_world OpenSSL::Crypto nlohmann_json::nlohmann_json
 )
 target_link_libraries(ms_world
     PUBLIC ms_options ms_protocol
@@ -67,5 +72,5 @@ target_link_libraries(ms_world
 )
 
 target_link_libraries(minecraft_server
-    PRIVATE ms_game ms_network ms_io ms_protocol
+    PRIVATE ms_game ms_network ms_io ms_protocol ms_config
 )

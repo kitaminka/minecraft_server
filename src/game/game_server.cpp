@@ -1,4 +1,5 @@
 #include "game/game_server.hpp"
+#include "config/config.hpp"
 #include "game/player.hpp"
 #include "io/timer.hpp"
 #include "log/logger.hpp"
@@ -7,12 +8,13 @@
 #include "protocol/types.hpp"
 
 #include <openssl/evp.h>
+#include <nlohmann/json.hpp>
 
 #include <chrono>
 #include <cstdint>
 
-GameServer::GameServer(Epoll& epoll)
-    : epoll(epoll), keep_alive_timer(epoll, std::chrono::milliseconds(5000), [this]() { keep_alive_callback(); }) {}
+GameServer::GameServer(const config::ServerConfig& config, Epoll& epoll)
+    : config(config), epoll(epoll), keep_alive_timer(epoll, std::chrono::milliseconds(5000), [this]() { keep_alive_callback(); }) {}
 
 GameServer::~GameServer() { players.clear(); }
 
@@ -68,24 +70,17 @@ void GameServer::player_handle_packet(int fd, int packet_id, ByteReader& reader)
 }
 
 std::string GameServer::get_status_json() {
-  const std::string status = R"json({
-    "version": {
-      "name": "1.12.2",
-      "protocol": 340
-    },
-    "players": {
-      "max": 20,
-      "online": 1,
-      "sample": []
-    },
-    "description": {
-      "text": "Hello, world!"
-    },
-    "favicon": "",
-    "enforcesSecureChat": false
-  })json";
+  const auto& cfg = config.get_data();
 
-  return status;
+  nlohmann::json status = {
+    {"version", {{"name", "1.12.2"}, {"protocol", 340}}},
+    {"players", {{"max", cfg.max_players}, {"online", players.size()}, {"sample", nlohmann::json::array()}}},
+    {"description", {{"text", cfg.motd}}},
+    {"favicon", ""},
+    {"enforcesSecureChat", false},
+  };
+
+  return status.dump();
 }
 
 // https://minecraft.wiki/w/UUID#Player_UUID
