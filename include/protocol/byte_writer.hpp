@@ -9,8 +9,6 @@
 
 class ByteWriter {
 public:
-  static int get_varint_size(int value);
-
   ByteWriter(std::vector<uint8_t>& buffer);
 
   void write_varint(VarInt value);

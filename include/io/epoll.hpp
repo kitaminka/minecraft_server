@@ -12,7 +12,7 @@ public:
   Epoll();
 
   void add(int fd, IEpollHandler* handler);
-  void remove(int fd);
+  void remove(int fd) noexcept;
 
   void enable_writing_flag(int fd, IEpollHandler* handler);
   void disable_writing_flag(int fd, IEpollHandler* handler);
@@ -33,6 +33,7 @@ private:
   int wait();
 
   void modify(int fd, IEpollHandler* handler, int operation, uint32_t events);
+  int ctl(int fd, IEpollHandler* handler, int op, uint32_t events) noexcept;
 
   std::function<void()> post_process_callback;
 

@@ -29,11 +29,11 @@ struct PlayerPosition {
   double z{0};
   bool on_ground{true};
 
-  void write(ByteWriter& writer) const {
-    writer.write_double(x);
-    writer.write_double(feet_y);
-    writer.write_double(z);
-    writer.write_bool(on_ground);
+  static PlayerPosition read(ByteReader& reader) {
+    return {.x = reader.read_double(),
+            .feet_y = reader.read_double(),
+            .z = reader.read_double(),
+            .on_ground = reader.read_bool()};
   }
 };
 
@@ -44,10 +44,10 @@ struct PlayerLook {
   float pitch{0};
   bool on_ground{true};
 
-  void write(ByteWriter& writer) const {
-    writer.write_float(yaw);
-    writer.write_float(pitch);
-    writer.write_bool(on_ground);
+  static PlayerLook read(ByteReader& reader) {
+    return {.yaw = reader.read_float(),
+            .pitch = reader.read_float(),
+            .on_ground = reader.read_bool()};
   }
 };
 
@@ -61,13 +61,13 @@ struct PlayerPositionAndLook {
   float pitch{0};
   bool on_ground{true};
 
-  void write(ByteWriter& writer) const {
-    writer.write_double(x);
-    writer.write_double(feet_y);
-    writer.write_double(z);
-    writer.write_float(yaw);
-    writer.write_float(pitch);
-    writer.write_bool(on_ground);
+  static PlayerPositionAndLook read(ByteReader& reader) {
+    return {.x = reader.read_double(),
+            .feet_y = reader.read_double(),
+            .z = reader.read_double(),
+            .yaw = reader.read_float(),
+            .pitch = reader.read_float(),
+            .on_ground = reader.read_bool()};
   }
 };
 }
@@ -179,8 +179,8 @@ struct PlayerListItem {
     for (auto& player : players) {
       writer.write_bytes(player.uuid);
       writer.write_string(player.name);
-      writer.write_varint(player.gamemode);
       writer.write_varint(player.prop_count);
+      writer.write_varint(player.gamemode);
       writer.write_varint(player.ping);
       writer.write_bool(player.has_display_name);
     }

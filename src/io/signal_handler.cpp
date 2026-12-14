@@ -24,7 +24,7 @@ SignalHandler::SignalHandler(Epoll& epoll) : epoll(epoll) {
 SignalHandler::~SignalHandler() { epoll.remove(ufd.get_fd()); }
 
 void SignalHandler::on_read() {
-  signalfd_siginfo info;
+  signalfd_siginfo info{};
   read(ufd.get_fd(), &info, sizeof(info));
   logger::debug("Got signal: {}", strsignal(info.ssi_signo));
 

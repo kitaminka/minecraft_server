@@ -74,10 +74,9 @@ std::string GameServer::get_status_json() {
 
   nlohmann::json status = {
     {"version", {{"name", "1.12.2"}, {"protocol", 340}}},
-    {"players", {{"max", cfg.max_players}, {"online", players.size()}, {"sample", nlohmann::json::array()}}},
+    {"players", {{"max", cfg.max_players}, {"online", players.size()}, {"sample", nlohmann::json::array()}}}, // TODO: Display player sample
     {"description", {{"text", cfg.motd}}},
     {"favicon", ""},
-    {"enforcesSecureChat", false},
   };
 
   return status.dump();

@@ -16,6 +16,7 @@ Logger& Logger::instance() {
 }
 
 void Logger::log(LogLevel level, std::string_view message) {
+  if (!debug_log && level == LogLevel::DEBUG) return;
   auto line = std::format("[{}] {}", level_to_str(level), message);
   {
     std::lock_guard<std::mutex> lock(mutex);
@@ -35,8 +36,13 @@ std::string_view Logger::level_to_str(LogLevel level) {
   }
 }
 
-void Logger::start() {
-  if (worker.joinable()) return;
+void Logger::start(bool debug_log) {
+  if (worker.joinable()) {
+    logger::error("Logger: Worker already running");
+    return;
+  }
+
+  this->debug_log = debug_log;
   file = std::ofstream(std::filesystem::read_symlink("/proc/self/exe").parent_path() / LOG_FILE);
   worker = std::jthread([this](std::stop_token token) { worker_loop(token); });
 }
@@ -71,6 +77,6 @@ void Logger::worker_loop(std::stop_token stop_token) {
   }
 }
 
-void logger::start_logger() {
-  Logger::instance().start();
+void logger::start_logger(bool debug_log) {
+  Logger::instance().start(debug_log);
 }

@@ -7,10 +7,12 @@
 #include "network/tcp_server.hpp"
 #include "protocol/client_session.hpp"
 
-Application::Application() : config(config::ServerConfig::load_or_create()), epoll(), signal_handler(epoll), game_server(config, epoll), tcp_server(epoll, config.get_data().port, create_tcp_server_callbacks()) {}
+Application::Application()
+    : config(config::ServerConfig::load_or_create()), epoll(), signal_handler(epoll), game_server(config, epoll),
+      tcp_server(epoll, config.get_data().port, create_tcp_server_callbacks()) {}
 
 void Application::start() {
-  logger::start_logger();
+  logger::start_logger(config.get_data().debug_log);
   tcp_server.start();
   epoll.start_loop();
 }

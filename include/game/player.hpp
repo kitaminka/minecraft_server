@@ -28,7 +28,7 @@ private:
   double x{0};
   double y{0};
   double z{0};
-  float raw{0};
+  float yaw{0};
   float pitch{0};
 
   std::chrono::steady_clock::time_point last_keep_alive{std::chrono::steady_clock::now()};

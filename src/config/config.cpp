@@ -71,10 +71,12 @@ void ServerConfig::load() {
 
     if (key == "port") {
       new_data.port = std::stoi(std::string(value));
-    } else if (key == "max-players") {
+    } else if (key == "max_players") {
       new_data.max_players = std::stoi(std::string(value));
     } else if (key == "motd") {
       new_data.motd = value;
+    } else if (key == "debug_log") {
+      new_data.debug_log = value == "1";
     } else {
       throw std::runtime_error(std::format("Unknown key '{}' in server config on line {}", key, line_num));
     }
@@ -91,6 +93,7 @@ void ServerConfig::save() const {
 
   file << "# Minecraft server configuration" << '\n';
   file << "port=" << data.port << '\n';
-  file << "max-players=" << data.max_players << '\n';
+  file << "max_players=" << data.max_players << '\n';
   file << "motd=" << data.motd << '\n';
+  file << "debug_log=" << data.debug_log << '\n';
 }

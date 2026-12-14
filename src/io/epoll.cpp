@@ -1,4 +1,5 @@
 #include <cerrno>
+#include <cstring>
 #include <sys/epoll.h>
 #include <sys/eventfd.h>
 #include <system_error>
@@ -9,7 +10,7 @@
 
 Epoll::Epoll() : epoll_ufd(UniqueFd(epoll_create1(EPOLL_CLOEXEC))) {
   if (!epoll_ufd.is_active()) {
-    throw std::system_error(errno, std::generic_category(), "Creating epoll failed");
+    throw std::system_error(errno, std::generic_category(), "Epoll: Creating socket failed");
   }
 }
 
@@ -19,33 +20,35 @@ void Epoll::enable_writing_flag(int fd, IEpollHandler* handler) { modify(fd, han
 
 void Epoll::disable_writing_flag(int fd, IEpollHandler* handler) { modify(fd, handler, EPOLL_CTL_MOD, EPOLLIN); }
 
-void Epoll::remove(int fd) { modify(fd, nullptr, EPOLL_CTL_DEL, 0); }
-
-void Epoll::modify(int fd, IEpollHandler* handler, int op, uint32_t events) {
-  std::string op_s;
-  switch (op) {
-  case EPOLL_CTL_ADD:
-    op_s = "Adding";
-    break;
-  case EPOLL_CTL_DEL:
-    op_s = "Deleting";
-    break;
-  case EPOLL_CTL_MOD:
-    op_s = "Modifying";
-    break;
+void Epoll::remove(int fd) noexcept {
+  int err = ctl(fd, nullptr, EPOLL_CTL_DEL, 0);
+  if (err == 0) {
+    logger::debug("Epoll: Deleting socket {} succeeded", fd);
+  } else if (err != ENOENT && err != EBADF) {
+    logger::error("Epoll: Deleting socket {} failed: {}", fd, std::strerror(err));
   }
+}
 
-  epoll_event socket_event;
+void Epoll::modify(int fd, IEpollHandler *handler, int op, uint32_t events) {
+  if (int err = ctl(fd, handler, op, events); err != 0) {
+    throw std::system_error(err, std::generic_category(), std::format("Epoll: {} socket failed", op));
+  }
+  logger::debug("Epoll: op {} on socket {} succeeded", op, fd);
+}
+
+int Epoll::ctl(int fd, IEpollHandler* handler, int op, uint32_t events) noexcept {
+  epoll_event socket_event{};
+  epoll_event* event_ptr = nullptr;
   if (handler) {
     socket_event.events = events;
     socket_event.data.ptr = handler;
+    event_ptr = &socket_event;
   }
 
-  if (epoll_ctl(epoll_ufd.get_fd(), op, fd, &socket_event) < 0) {
-    throw std::system_error(errno, std::generic_category(), std::format("Epoll: {} socket failed", op_s));
+  if (epoll_ctl(epoll_ufd.get_fd(), op, fd, event_ptr) < 0) {
+    return errno;
   }
-
-  logger::debug("Epoll: {} socket {} succeeded", op_s, fd);
+  return 0;
 }
 
 int Epoll::wait() {
@@ -61,7 +64,7 @@ void Epoll::start_loop() {
   while (loop_running) {
     int event_count = wait();
 
-    logger::debug("Received {} event(s)", event_count);
+    logger::debug("Epoll: Received {} event(s)", event_count);
 
     if (event_count < 0 && errno != EINTR) {
       loop_running = false;

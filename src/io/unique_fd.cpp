@@ -28,7 +28,7 @@ UniqueFd::UniqueFd(UniqueFd&& other) noexcept : fd(other.fd) { other.fd = -1; }
 
 void UniqueFd::reset() {
   if (is_active()) {
-    logger::debug("Closing fd: {}", fd);
+    logger::debug("UniqueFd: Closing fd: {}", fd);
     close(fd);
     fd = -1;
   }

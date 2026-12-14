@@ -1,6 +1,7 @@
 #include <cerrno>
 #include <cstdint>
 #include <span>
+#include <sys/socket.h>
 #include <sys/types.h>
 #include <unistd.h>
 
@@ -114,7 +115,7 @@ void TcpConnection::send(std::span<const uint8_t> buffer) {
   }
 }
 
-ssize_t TcpConnection::write_bytes(std::span<const uint8_t> buffer) { return write(ufd.get_fd(), buffer.data(), buffer.size()); }
+ssize_t TcpConnection::write_bytes(std::span<const uint8_t> buffer) { return ::send(ufd.get_fd(), buffer.data(), buffer.size(), MSG_NOSIGNAL); }
 
 void TcpConnection::close_now() {
   if (close_state == CloseState::Closed)

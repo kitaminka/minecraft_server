@@ -1,3 +1,4 @@
+#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <stdexcept>
@@ -47,8 +48,7 @@ std::string ByteReader::read_string(int max_length) {
   return res;
 }
 
-uint16_t ByteReader::read_unsigned_short() { return static_cast<uint16_t>(read_be(sizeof(uint16_t))); }
-
+// Big-endian read
 uint64_t ByteReader::read_be(int byte_count) {
   uint64_t res = 0;
   for (int i = 0; i < byte_count; i++) {
@@ -57,7 +57,23 @@ uint64_t ByteReader::read_be(int byte_count) {
   return res;
 }
 
+uint16_t ByteReader::read_unsigned_short() { return static_cast<uint16_t>(read_be(sizeof(uint16_t))); }
+
 int64_t ByteReader::read_long() { return static_cast<int64_t>(read_be(sizeof(int64_t))); }
+
+float ByteReader::read_float() {
+  uint32_t raw = static_cast<uint32_t>(read_be(sizeof(float)));
+  return std::bit_cast<float>(raw);
+}
+
+double ByteReader::read_double() {
+  uint64_t raw = static_cast<uint64_t>(read_be(sizeof(double)));
+  return std::bit_cast<double>(raw);
+}
+
+bool ByteReader::read_bool() {
+  return read_byte();
+}
 
 size_t ByteReader::remaining() { return buffer.size() - size_t(cursor_pos); }
 
