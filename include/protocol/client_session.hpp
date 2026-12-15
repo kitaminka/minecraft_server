@@ -8,6 +8,7 @@
 #include <span>
 #include <string_view>
 #include <vector>
+#include <functional>
 
 enum class State { Handshaking, Status, Login, Play };
 

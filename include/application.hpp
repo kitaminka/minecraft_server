@@ -10,13 +10,13 @@
 
 class Application {
 public:
-  Application();
+  Application(const config::ServerConfig& config);
 
   void start();
   void stop();
 
 private:
-  config::ServerConfig config;
+  const config::ServerConfig& config;
   Epoll epoll;
   SignalHandler signal_handler;
   GameServer game_server;

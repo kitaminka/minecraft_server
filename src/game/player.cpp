@@ -1,6 +1,6 @@
 #include "game/player.hpp"
 #include "game/game_server.hpp"
-#include "log/logger.hpp"
+#include "logger/logger.hpp"
 #include "protocol/client_session.hpp"
 #include "protocol/packets/play_packets.hpp"
 #include "protocol/types.hpp"

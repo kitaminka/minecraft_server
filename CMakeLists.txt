@@ -15,7 +15,7 @@ add_library(ms_options INTERFACE)
 target_compile_options(ms_options INTERFACE -Wall -Wextra -Werror=return-type -Wpedantic -Wold-style-cast)
 target_include_directories(ms_options INTERFACE include)
 
-add_library(ms_log STATIC src/log/logger.cpp)
+add_library(ms_log STATIC src/logger/logger.cpp)
 add_library(ms_config STATIC src/config/config.cpp)
 add_library(ms_io STATIC
     src/io/epoll.cpp

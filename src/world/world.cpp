@@ -1,5 +1,5 @@
 #include "world/world.hpp"
-#include "log/logger.hpp"
+#include "logger/logger.hpp"
 #include "protocol/byte_writer.hpp"
 #include "protocol/constants.hpp"
 #include "world/chunk.hpp"
@@ -11,7 +11,8 @@
 #include <memory>
 #include <vector>
 
-namespace world {
+using namespace world;
+
 Chunk World::get_chunk(int chunk_x, int chunk_y) {
   Chunk chunk;
 
@@ -76,5 +77,4 @@ EncodedChunk World::encode_chunk(const Chunk& chunk) {
   }
 
   return encoded_chunk;
-}
 }

@@ -6,7 +6,7 @@
 #include <unistd.h>
 
 #include "io/epoll.hpp"
-#include "log/logger.hpp"
+#include "logger/logger.hpp"
 
 Epoll::Epoll() : epoll_ufd(UniqueFd(epoll_create1(EPOLL_CLOEXEC))) {
   if (!epoll_ufd.is_active()) {

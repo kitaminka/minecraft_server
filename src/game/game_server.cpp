@@ -2,7 +2,7 @@
 #include "config/config.hpp"
 #include "game/player.hpp"
 #include "io/timer.hpp"
-#include "log/logger.hpp"
+#include "logger/logger.hpp"
 #include "protocol/client_session.hpp"
 #include "protocol/packets/login_packets.hpp"
 #include "protocol/types.hpp"

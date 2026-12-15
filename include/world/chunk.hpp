@@ -1,6 +1,6 @@
 #pragma once
 
-#include "constants.hpp"
+#include "world/constants.hpp"
 #include "protocol/types.hpp"
 
 #include <array>

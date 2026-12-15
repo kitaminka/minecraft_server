@@ -10,6 +10,7 @@
 #include <thread>
 #include <vector>
 
+namespace logger {
 enum class LogLevel { DEBUG, INFO, ERROR };
 
 class Logger {
@@ -23,7 +24,7 @@ public:
 private:
   static constexpr std::string_view LOG_FILE = "latest.log";
 
-  bool debug_log;
+  bool debug_log{false};
 
   std::string_view level_to_str(LogLevel level);
 
@@ -38,7 +39,6 @@ private:
   std::jthread worker;
 };
 
-namespace logger {
 void start_logger(bool debug_log);
 
 template <typename... Args> void debug(std::format_string<Args...> fmt, Args&&... args) {

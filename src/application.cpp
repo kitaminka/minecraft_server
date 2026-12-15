@@ -2,17 +2,16 @@
 #include "config/config.hpp"
 #include "game/game_server.hpp"
 #include "io/signal_handler.hpp"
-#include "log/logger.hpp"
+#include "logger/logger.hpp"
 #include "network/tcp_connection.hpp"
 #include "network/tcp_server.hpp"
 #include "protocol/client_session.hpp"
 
-Application::Application()
-    : config(config::ServerConfig::load_or_create()), epoll(), signal_handler(epoll), game_server(config, epoll),
+Application::Application(const config::ServerConfig& config)
+    : config(config), epoll(), signal_handler(epoll), game_server(config, epoll),
       tcp_server(epoll, config.get_data().port, create_tcp_server_callbacks()) {}
 
 void Application::start() {
-  logger::start_logger(config.get_data().debug_log);
   tcp_server.start();
   epoll.start_loop();
 }

@@ -1,4 +1,4 @@
-#include "log/logger.hpp"
+#include "logger/logger.hpp"
 
 #include <filesystem>
 #include <format>
@@ -9,6 +9,8 @@
 #include <string>
 #include <thread>
 #include <vector>
+
+using namespace logger;
 
 Logger& Logger::instance() {
   static Logger logger;

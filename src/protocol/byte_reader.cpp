@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <stdexcept>
 
-#include "log/logger.hpp"
+#include "logger/logger.hpp"
 #include "protocol/byte_reader.hpp"
 #include "protocol/types.hpp"
 

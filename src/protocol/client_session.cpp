@@ -1,5 +1,5 @@
 #include "protocol/client_session.hpp"
-#include "log/logger.hpp"
+#include "logger/logger.hpp"
 #include "network/tcp_connection.hpp"
 #include "protocol/byte_reader.hpp"
 #include "protocol/packets/handshaking_packets.hpp"
@@ -132,11 +132,11 @@ void ClientSession::handle_intention(ByteReader& reader) {
   logger::debug("Protocol version: {} Server address: {} Port: {}", packet.protocol_version, packet.server_address, packet.server_port);
 
   switch (packet.intent) {
-  case Intent::Status:
+  case serverbound::Intention::Intent::Status:
     state = State::Status;
     logger::debug("Setting state to Status");
     break;
-  case Intent::Login:
+  case serverbound::Intention::Intent::Login:
     state = State::Login;
     logger::debug("Setting state to Login");
     break;
