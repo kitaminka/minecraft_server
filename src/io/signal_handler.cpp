@@ -9,16 +9,25 @@
 #include <unistd.h>
 
 SignalHandler::SignalHandler(Epoll& epoll) : epoll(epoll) {
+  sigset_t sigmask = create_sigmask();
+  pthread_sigmask(SIG_BLOCK, &sigmask, nullptr);
+
+  ufd = UniqueFd(signalfd(-1, &sigmask, SFD_NONBLOCK | SFD_CLOEXEC));
+  logger::debug("SignalHandler: Created file descriptor: {}", ufd.get_fd());
+  epoll.add(ufd.get_fd(), this);
+}
+
+void SignalHandler::block_signals() {
+  sigset_t sigmask = create_sigmask();
+  pthread_sigmask(SIG_BLOCK, &sigmask, nullptr);
+}
+
+sigset_t SignalHandler::create_sigmask() {
   sigset_t sigmask;
   sigemptyset(&sigmask);
   sigaddset(&sigmask, SIGINT);
   sigaddset(&sigmask, SIGTERM);
-
-  pthread_sigmask(SIG_BLOCK, &sigmask, nullptr);
-
-  ufd = UniqueFd(signalfd(-1, &sigmask, SFD_NONBLOCK | SFD_CLOEXEC));
-  logger::debug("Created signal handler file descriptor: {}", ufd.get_fd());
-  epoll.add(ufd.get_fd(), this);
+  return sigmask;
 }
 
 SignalHandler::~SignalHandler() { epoll.remove(ufd.get_fd()); }

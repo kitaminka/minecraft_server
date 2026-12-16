@@ -71,9 +71,7 @@ double ByteReader::read_double() {
   return std::bit_cast<double>(raw);
 }
 
-bool ByteReader::read_bool() {
-  return read_byte();
-}
+bool ByteReader::read_bool() { return read_byte(); }
 
 size_t ByteReader::remaining() { return buffer.size() - size_t(cursor_pos); }
 

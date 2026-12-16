@@ -1,21 +1,21 @@
 #include "config/config.hpp"
 
 #include <filesystem>
+#include <format>
 #include <fstream>
 #include <stdexcept>
 #include <string>
-#include <format>
 #include <string_view>
 
 using namespace config;
 
 namespace {
 // Removes all spaces, tabs and CR symbols (just in case of editing config file from Windows) from start and end
-std::string_view trim(std::string_view sv)   {
-  while(!sv.empty() && (sv.front() == ' ' || sv.front() == '\t')) {
+std::string_view trim(std::string_view sv) {
+  while (!sv.empty() && (sv.front() == ' ' || sv.front() == '\t')) {
     sv.remove_prefix(1);
   }
-  while(!sv.empty() && (sv.back() == ' ' || sv.back() == '\t' || sv.back() == '\r')) {
+  while (!sv.empty() && (sv.back() == ' ' || sv.back() == '\t' || sv.back() == '\r')) {
     sv.remove_suffix(1);
   }
   return sv;
@@ -36,9 +36,7 @@ ServerConfig ServerConfig::load_or_create() {
   return config;
 }
 
-const ConfigData& ServerConfig::get_data() const {
-  return data;
-}
+const ConfigData& ServerConfig::get_data() const { return data; }
 
 ServerConfig::ServerConfig(std::filesystem::path path) : path(std::move(path)) {}
 

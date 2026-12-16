@@ -8,10 +8,6 @@
 #include <string>
 #include <vector>
 
-enum class Dimension { Nether = -1, Overworld = 0, End = 1 };
-
-enum class Difficulty { Peaceful, Easy, Normal, Hard };
-
 namespace serverbound {
 struct KeepAlive {
   static constexpr VarInt ID = 0x0B;
@@ -30,10 +26,7 @@ struct PlayerPosition {
   bool on_ground{true};
 
   static PlayerPosition read(ByteReader& reader) {
-    return {.x = reader.read_double(),
-            .feet_y = reader.read_double(),
-            .z = reader.read_double(),
-            .on_ground = reader.read_bool()};
+    return {.x = reader.read_double(), .feet_y = reader.read_double(), .z = reader.read_double(), .on_ground = reader.read_bool()};
   }
 };
 
@@ -45,9 +38,7 @@ struct PlayerLook {
   bool on_ground{true};
 
   static PlayerLook read(ByteReader& reader) {
-    return {.yaw = reader.read_float(),
-            .pitch = reader.read_float(),
-            .on_ground = reader.read_bool()};
+    return {.yaw = reader.read_float(), .pitch = reader.read_float(), .on_ground = reader.read_bool()};
   }
 };
 
@@ -76,8 +67,12 @@ namespace clientbound {
 struct JoinGame {
   static constexpr VarInt ID = 0x23;
 
+  enum class Gamemode { Survival, Creative, Adventure, Spectator };
+  enum class Dimension { Nether = -1, Overworld = 0, End = 1 };
+  enum class Difficulty { Peaceful, Easy, Normal, Hard };
+
   int32_t entity_id;
-  uint8_t gamemode{0};
+  Gamemode gamemode{Gamemode::Survival};
   Dimension dimension{Dimension::Overworld};
   Difficulty difficulty{Difficulty::Peaceful};
   uint8_t max_players{0};
@@ -86,7 +81,7 @@ struct JoinGame {
 
   void write(ByteWriter& writer) const {
     writer.write_int(entity_id);
-    writer.write_byte(gamemode);
+    writer.write_byte(static_cast<uint8_t>(gamemode));
     writer.write_int(static_cast<int32_t>(dimension));
     writer.write_byte(static_cast<uint8_t>(difficulty));
     writer.write_byte(max_players);
@@ -164,28 +159,49 @@ struct ChunkData {
   }
 };
 
-struct PlayerListItem {
+namespace PlayerListItem {
+enum class Action : VarInt { AddPlayer, UpdateGamemode, UpdateLatency, UpdateDisplayName, RemovePlayer };
+
+struct AddPlayer {
   static constexpr VarInt ID = 0x2E;
 
-  enum class Action : VarInt { AddPlayer, UpdateGamemode, UpdateLatency, UpdateDisplayName, RemovePlayer };
-
-  Action action{PlayerListItem::Action::AddPlayer};
-
-  std::vector<ListPlayer> players;
+  struct Entry {
+    UUID uuid;
+    std::string name;
+    VarInt gamemode{0};
+    VarInt ping{0};
+    bool has_display_name{false};
+  };
+  std::vector<Entry> players;
 
   void write(ByteWriter& writer) const {
-    writer.write_varint(VarInt(action));
+    writer.write_varint(VarInt(Action::AddPlayer));
     writer.write_varint(players.size());
-    for (auto& player : players) {
-      writer.write_bytes(player.uuid);
-      writer.write_string(player.name);
-      writer.write_varint(player.prop_count);
-      writer.write_varint(player.gamemode);
-      writer.write_varint(player.ping);
-      writer.write_bool(player.has_display_name);
+    for (const auto& p : players) {
+      writer.write_bytes(p.uuid);
+      writer.write_string(p.name);
+      writer.write_varint(0); // prop_count
+      writer.write_varint(p.gamemode);
+      writer.write_varint(p.ping);
+      writer.write_bool(p.has_display_name);
     }
   }
 };
+
+struct RemovePlayer {
+  static constexpr VarInt ID = 0x2E;
+
+  std::vector<UUID> players;
+
+  void write(ByteWriter& writer) const {
+    writer.write_varint(VarInt(Action::RemovePlayer));
+    writer.write_varint(players.size());
+    for (const auto& uuid : players) {
+      writer.write_bytes(uuid);
+    }
+  }
+};
+}
 
 struct SpawnPlayer {
   static constexpr VarInt ID = 0x05;

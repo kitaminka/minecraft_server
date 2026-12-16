@@ -18,7 +18,8 @@ Logger& Logger::instance() {
 }
 
 void Logger::log(LogLevel level, std::string_view message) {
-  if (!debug_log && level == LogLevel::DEBUG) return;
+  if (!debug_log && level == LogLevel::DEBUG)
+    return;
   auto line = std::format("[{}] {}", level_to_str(level), message);
   {
     std::lock_guard<std::mutex> lock(mutex);
@@ -58,11 +59,11 @@ void Logger::stop() {
 }
 
 void Logger::worker_loop(std::stop_token stop_token) {
-  while(true) {
+  while (true) {
     std::vector<std::string> batch;
     {
       std::unique_lock<std::mutex> lock(mutex);
-      cv.wait(lock, stop_token, [this](){ return !buffer.empty(); });
+      cv.wait(lock, stop_token, [this]() { return !buffer.empty(); });
       if (buffer.empty() && stop_token.stop_requested()) {
         break;
       }
@@ -79,6 +80,4 @@ void Logger::worker_loop(std::stop_token stop_token) {
   }
 }
 
-void logger::start_logger(bool debug_log) {
-  Logger::instance().start(debug_log);
-}
+void logger::start_logger(bool debug_log) { Logger::instance().start(debug_log); }

@@ -2,7 +2,6 @@
 #include "config/config.hpp"
 #include "game/game_server.hpp"
 #include "io/signal_handler.hpp"
-#include "logger/logger.hpp"
 #include "network/tcp_connection.hpp"
 #include "network/tcp_server.hpp"
 #include "protocol/client_session.hpp"

@@ -115,7 +115,9 @@ void TcpConnection::send(std::span<const uint8_t> buffer) {
   }
 }
 
-ssize_t TcpConnection::write_bytes(std::span<const uint8_t> buffer) { return ::send(ufd.get_fd(), buffer.data(), buffer.size(), MSG_NOSIGNAL); }
+ssize_t TcpConnection::write_bytes(std::span<const uint8_t> buffer) {
+  return ::send(ufd.get_fd(), buffer.data(), buffer.size(), MSG_NOSIGNAL);
+}
 
 void TcpConnection::close_now() {
   if (close_state == CloseState::Closed)

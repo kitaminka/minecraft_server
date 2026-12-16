@@ -1,7 +1,7 @@
 #pragma once
 
 #include "config/config.hpp"
-#include "game/player.hpp"
+#include "game/player_manager.hpp"
 #include "io/timer.hpp"
 #include "protocol/client_session.hpp"
 #include "protocol/types.hpp"
@@ -13,7 +13,6 @@
 class GameServer {
 public:
   GameServer(const config::ServerConfig& config, Epoll& epoll);
-  ~GameServer();
 
   bool login_player(ClientSession& session, std::string_view nickname);
   void spawn_player(int fd);
@@ -26,11 +25,9 @@ public:
   static std::string uuid_to_str(const UUID& uuid);
 
 private:
-  std::unordered_map<int32_t, Player> players;
-  std::unordered_map<int, int32_t> fd_to_entity_id;
-
   const config::ServerConfig& config;
-  Epoll& epoll;
+
+  PlayerManager player_manager;
   Timer keep_alive_timer;
 
   int32_t next_entity_id{0};

@@ -18,6 +18,12 @@ public:
 
   void handle_packet(int packet_id, ByteReader& reader);
 
+  int32_t get_entity_id() const;
+  UUID get_uuid() const;
+  std::string get_username() const;
+
+  template <typename ClientBoundPacket> void send_packet(const ClientBoundPacket& packet) { session.send_packet(packet); }
+
 private:
   static constexpr int KEEP_ALIVE_SECONDS = 30;
 
@@ -37,6 +43,10 @@ private:
   ClientSession& session;
 
   void handle_keep_alive(ByteReader& reader);
+
+  void handle_player_position(ByteReader& reader);
+  void handle_player_look(ByteReader& reader);
+  void handle_player_position_and_look(ByteReader& reader);
 
   int64_t to_timestamp(std::chrono::steady_clock::time_point time);
 

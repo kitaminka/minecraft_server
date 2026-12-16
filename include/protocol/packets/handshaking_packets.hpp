@@ -6,7 +6,6 @@
 #include <cstdint>
 #include <string>
 
-
 namespace serverbound {
 struct Intention {
   static constexpr VarInt ID = 0x00;

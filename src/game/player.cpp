@@ -56,27 +56,25 @@ void Player::spawn() {
   chunk_packet.sections_mask = chunk.sections_mask;
   chunk_packet.data = chunk.data;
   session.send_packet(chunk_packet);
-
-  std::string username = "Test_player";
-  UUID uuid = GameServer::username_to_uuid(username);
-
-  clientbound::PlayerListItem player_list;
-  player_list.action = clientbound::PlayerListItem::Action::AddPlayer;
-  player_list.players.push_back({.uuid = uuid, .name = username});
-  session.send_packet(player_list);
-
-  clientbound::SpawnPlayer spawn_player;
-  spawn_player.player_uuid = uuid;
-  spawn_player.entity_id = 33;
-  spawn_player.x = 1;
-  spawn_player.y = 35;
-  session.send_packet(spawn_player);
 }
+
+int32_t Player::get_entity_id() const { return entity_id; }
+UUID Player::get_uuid() const { return uuid; }
+std::string Player::get_username() const { return username; }
 
 void Player::handle_packet(int packet_id, ByteReader& reader) {
   switch (packet_id) {
   case serverbound::KeepAlive::ID:
     handle_keep_alive(reader);
+    break;
+  case serverbound::PlayerPosition::ID:
+    handle_player_position(reader);
+    break;
+  case serverbound::PlayerLook::ID:
+    handle_player_look(reader);
+    break;
+  case serverbound::PlayerPositionAndLook::ID:
+    handle_player_position_and_look(reader);
     break;
   }
 }
@@ -95,6 +93,31 @@ void Player::handle_keep_alive(ByteReader& reader) {
 
   logger::debug("{} player successfully replied to keep alive", username);
   keep_alive_replied = true;
+}
+
+void Player::handle_player_position(ByteReader& reader) {
+  auto packet = serverbound::PlayerPosition::read(reader);
+
+  x = packet.x;
+  y = packet.feet_y;
+  z = packet.z;
+}
+
+void Player::handle_player_look(ByteReader& reader) {
+  auto packet = serverbound::PlayerLook::read(reader);
+
+  yaw = packet.yaw;
+  pitch = packet.pitch;
+}
+
+void Player::handle_player_position_and_look(ByteReader& reader) {
+  auto packet = serverbound::PlayerPositionAndLook::read(reader);
+
+  x = packet.x;
+  y = packet.feet_y;
+  z = packet.z;
+  yaw = packet.yaw;
+  pitch = packet.pitch;
 }
 
 int64_t Player::to_timestamp(std::chrono::steady_clock::time_point time) {

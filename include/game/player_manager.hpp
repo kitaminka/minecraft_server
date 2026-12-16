@@ -1,0 +1,38 @@
+#pragma once
+
+#include "game/player.hpp"
+#include "protocol/packets/play_packets.hpp"
+#include "protocol/types.hpp"
+
+#include <cstdint>
+#include <functional>
+#include <unordered_map>
+#include <vector>
+
+class PlayerManager {
+public:
+  void add_player(int fd, Player player);
+  void spawn_player(int fd);
+  void remove_player(int fd);
+
+  int32_t get_entity_id_by_fd(int fd);
+  Player* get_player_by_fd(int fd);
+
+  int get_player_count();
+  void for_each(const std::function<void(Player&)>& fn);
+
+  std::vector<clientbound::PlayerListItem::AddPlayer::Entry> get_player_list();
+
+  template <typename ClientBoundPacket> void broadcast(const ClientBoundPacket& packet, int32_t exclude_entity_id = -1) {
+    for (auto& [id, player] : players) {
+      if (id == exclude_entity_id) {
+        continue;
+      }
+      player.send_packet(packet);
+    }
+  }
+
+private:
+  std::unordered_map<int32_t, Player> players;
+  std::unordered_map<int, int32_t> fd_to_entity_id;
+};

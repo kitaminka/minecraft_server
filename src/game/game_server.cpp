@@ -7,21 +7,17 @@
 #include "protocol/packets/login_packets.hpp"
 #include "protocol/types.hpp"
 
-#include <openssl/evp.h>
 #include <nlohmann/json.hpp>
+#include <openssl/evp.h>
 
 #include <chrono>
 #include <cstdint>
 
 GameServer::GameServer(const config::ServerConfig& config, Epoll& epoll)
-    : config(config), epoll(epoll), keep_alive_timer(epoll, std::chrono::milliseconds(5000), [this]() { keep_alive_callback(); }) {}
-
-GameServer::~GameServer() { players.clear(); }
+    : config(config), keep_alive_timer(epoll, std::chrono::milliseconds(5000), [this]() { keep_alive_callback(); }) {}
 
 void GameServer::keep_alive_callback() {
-  for (auto& player : players) {
-    player.second.keep_alive();
-  }
+  player_manager.for_each([](Player& player) { player.keep_alive(); });
 }
 
 bool GameServer::login_player(ClientSession& session, std::string_view username) {
@@ -34,49 +30,37 @@ bool GameServer::login_player(ClientSession& session, std::string_view username)
 
   logger::info("Connected player: {} {}", username, uuid_str);
   int32_t entity_id = get_entity_id();
-  players.insert({entity_id, Player(session, entity_id, username, uuid)});
-  fd_to_entity_id.insert({session.get_fd(), entity_id});
+  player_manager.add_player(session.get_fd(), Player(session, entity_id, username, uuid));
 
   return true;
 }
 
-void GameServer::spawn_player(int fd) {
-  auto it = fd_to_entity_id.find(fd);
-  if (it == fd_to_entity_id.end())
-    return;
-  players.at(it->second).spawn();
-}
+void GameServer::spawn_player(int fd) { player_manager.spawn_player(fd); }
 
 // Can be called without player created
-void GameServer::remove_player(int fd) {
-  auto it = fd_to_entity_id.find(fd);
-  if (it == fd_to_entity_id.end())
-    return;
-  players.erase(it->second);
-  fd_to_entity_id.erase(fd);
-}
+// TODO: Maybe fix this
+void GameServer::remove_player(int fd) { player_manager.remove_player(fd); }
 
 int32_t GameServer::get_entity_id() { return next_entity_id++; }
 
 void GameServer::player_handle_packet(int fd, int packet_id, ByteReader& reader) {
-  auto it_id = fd_to_entity_id.find(fd);
-  if (it_id == fd_to_entity_id.end())
+  auto player = player_manager.get_player_by_fd(fd);
+  if (!player)
     return;
-
-  auto it_player = players.find(it_id->second);
-  if (it_player == players.end())
-    return;
-  it_player->second.handle_packet(packet_id, reader);
+  player->handle_packet(packet_id, reader);
 }
 
 std::string GameServer::get_status_json() {
   const auto& cfg = config.get_data();
 
   nlohmann::json status = {
-    {"version", {{"name", "1.12.2"}, {"protocol", 340}}},
-    {"players", {{"max", cfg.max_players}, {"online", players.size()}, {"sample", nlohmann::json::array()}}}, // TODO: Display player sample
-    {"description", {{"text", cfg.motd}}},
-    {"favicon", ""},
+      {"version", {{"name", "1.12.2"}, {"protocol", 340}}},
+      {"players",
+       {{"max", cfg.max_players},
+        {"online", player_manager.get_player_count()},
+        {"sample", nlohmann::json::array()}}}, // TODO: Display player sample
+      {"description", {{"text", cfg.motd}}},
+      {"favicon", ""},
   };
 
   return status.dump();

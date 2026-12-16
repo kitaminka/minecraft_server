@@ -29,7 +29,7 @@ void Epoll::remove(int fd) noexcept {
   }
 }
 
-void Epoll::modify(int fd, IEpollHandler *handler, int op, uint32_t events) {
+void Epoll::modify(int fd, IEpollHandler* handler, int op, uint32_t events) {
   if (int err = ctl(fd, handler, op, events); err != 0) {
     throw std::system_error(err, std::generic_category(), std::format("Epoll: {} socket failed", op));
   }

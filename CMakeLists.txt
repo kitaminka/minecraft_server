@@ -34,6 +34,7 @@ add_library(ms_protocol STATIC
 )
 add_library(ms_game STATIC
     src/game/game_server.cpp
+    src/game/player_manager.cpp
     src/game/player.cpp
 )
 add_library(ms_world STATIC src/world/world.cpp)

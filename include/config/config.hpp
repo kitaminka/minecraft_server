@@ -1,8 +1,8 @@
 #pragma once
 
 #include <cstdint>
-#include <string>
 #include <filesystem>
+#include <string>
 #include <string_view>
 
 namespace config {
@@ -18,6 +18,7 @@ public:
   static ServerConfig load_or_create();
 
   const ConfigData& get_data() const;
+
 private:
   static constexpr std::string_view CONFIG_FILE = "server.conf";
 

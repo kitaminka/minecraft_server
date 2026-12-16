@@ -1,7 +1,7 @@
 #pragma once
 
-#include "world/constants.hpp"
 #include "protocol/types.hpp"
+#include "world/constants.hpp"
 
 #include <array>
 #include <cstdint>
