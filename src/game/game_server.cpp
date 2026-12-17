@@ -44,10 +44,7 @@ void GameServer::remove_player(int fd) { player_manager.remove_player(fd); }
 int32_t GameServer::get_entity_id() { return next_entity_id++; }
 
 void GameServer::player_handle_packet(int fd, int packet_id, ByteReader& reader) {
-  auto player = player_manager.get_player_by_fd(fd);
-  if (!player)
-    return;
-  player->handle_packet(packet_id, reader);
+  player_manager.handle_packet(fd, packet_id, reader);
 }
 
 std::string GameServer::get_status_json() {

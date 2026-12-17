@@ -229,4 +229,79 @@ struct SpawnPlayer {
     writer.write_byte(0xFF); // End of entity metadata
   }
 };
+
+struct EntityRelativeMove {
+  static constexpr VarInt ID = 0x26;
+
+  VarInt entity_id;
+
+  int16_t delta_x{0};
+  int16_t delta_y{0};
+  int16_t delta_z{0};
+
+  bool on_ground{true};
+
+  void write(ByteWriter& writer) const {
+    writer.write_varint(entity_id);
+    writer.write_short(delta_x);
+    writer.write_short(delta_y);
+    writer.write_short(delta_z);
+    writer.write_bool(on_ground);
+  }
+};
+
+struct EntityLook {
+  static constexpr VarInt ID = 0x28;
+
+  VarInt entity_id;
+
+  Angle yaw{0};
+  Angle pitch{0};
+
+  bool on_ground{true};
+
+  void write(ByteWriter& writer) const {
+    writer.write_varint(entity_id);
+    writer.write_angle(yaw);
+    writer.write_angle(pitch);
+    writer.write_bool(on_ground);
+  }
+};
+
+struct EntityLookAndRelativeMove {
+  static constexpr VarInt ID = 0x27;
+
+  VarInt entity_id;
+
+  int16_t delta_x{0};
+  int16_t delta_y{0};
+  int16_t delta_z{0};
+
+  Angle yaw{0};
+  Angle pitch{0};
+
+  bool on_ground{true};
+
+  void write(ByteWriter& writer) const {
+    writer.write_varint(entity_id);
+    writer.write_short(delta_x);
+    writer.write_short(delta_y);
+    writer.write_short(delta_z);
+    writer.write_angle(yaw);
+    writer.write_angle(pitch);
+    writer.write_bool(on_ground);
+  }
+};
+
+struct EntityHeadLook {
+  static constexpr VarInt ID = 0x36;
+
+  VarInt entity_id;
+  Angle head_yaw{0};
+
+  void write(ByteWriter& writer) const {
+    writer.write_varint(entity_id);
+    writer.write_angle(head_yaw);
+  }
+};
 }

@@ -21,6 +21,14 @@ public:
   int get_player_count();
   void for_each(const std::function<void(Player&)>& fn);
 
+  void handle_packet(int fd, int packet_id, ByteReader& reader);
+
+  void handle_player_position(Player* player, ByteReader& reader);
+  void handle_player_look(Player* player, ByteReader& reader);
+  void handle_player_position_and_look(Player* player, ByteReader& reader);
+
+  void handle_movement(Player* player, int packet_id, ByteReader& reader);
+
   std::vector<clientbound::PlayerListItem::AddPlayer::Entry> get_player_list();
 
   template <typename ClientBoundPacket> void broadcast(const ClientBoundPacket& packet, int32_t exclude_entity_id = -1) {

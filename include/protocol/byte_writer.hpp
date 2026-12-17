@@ -16,9 +16,11 @@ public:
   void write_int(int32_t value);
   void write_bool(bool value);
   void write_string(std::string_view value);
+  void write_short(int16_t value);
   void write_long(int64_t value);
   void write_float(float value);
   void write_double(double value);
+  void write_angle(Angle value);
   void write_bytes(std::span<const uint8_t> value);
 
 private:

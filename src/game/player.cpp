@@ -47,7 +47,9 @@ void Player::spawn() {
 
   clientbound::PlayerPositionAndLook pos_packet;
   pos_packet.teleport_id = 1;
-  pos_packet.y = 80;
+  pos_packet.x = location.x;
+  pos_packet.y = location.y;
+  pos_packet.z = location.z;
   session.send_packet(pos_packet);
 
   world::EncodedChunk chunk = world::World::encode_chunk(world::World::get_chunk(0, 0));
@@ -61,23 +63,7 @@ void Player::spawn() {
 int32_t Player::get_entity_id() const { return entity_id; }
 UUID Player::get_uuid() const { return uuid; }
 std::string Player::get_username() const { return username; }
-
-void Player::handle_packet(int packet_id, ByteReader& reader) {
-  switch (packet_id) {
-  case serverbound::KeepAlive::ID:
-    handle_keep_alive(reader);
-    break;
-  case serverbound::PlayerPosition::ID:
-    handle_player_position(reader);
-    break;
-  case serverbound::PlayerLook::ID:
-    handle_player_look(reader);
-    break;
-  case serverbound::PlayerPositionAndLook::ID:
-    handle_player_position_and_look(reader);
-    break;
-  }
-}
+Player::Location Player::get_location() const { return location; }
 
 void Player::handle_keep_alive(ByteReader& reader) {
   if (keep_alive_replied) {
@@ -98,26 +84,26 @@ void Player::handle_keep_alive(ByteReader& reader) {
 void Player::handle_player_position(ByteReader& reader) {
   auto packet = serverbound::PlayerPosition::read(reader);
 
-  x = packet.x;
-  y = packet.feet_y;
-  z = packet.z;
+  location.x = packet.x;
+  location.y = packet.feet_y;
+  location.z = packet.z;
 }
 
 void Player::handle_player_look(ByteReader& reader) {
   auto packet = serverbound::PlayerLook::read(reader);
 
-  yaw = packet.yaw;
-  pitch = packet.pitch;
+  location.yaw = packet.yaw;
+  location.pitch = packet.pitch;
 }
 
 void Player::handle_player_position_and_look(ByteReader& reader) {
   auto packet = serverbound::PlayerPositionAndLook::read(reader);
 
-  x = packet.x;
-  y = packet.feet_y;
-  z = packet.z;
-  yaw = packet.yaw;
-  pitch = packet.pitch;
+  location.x = packet.x;
+  location.y = packet.feet_y;
+  location.z = packet.z;
+  location.yaw = packet.yaw;
+  location.pitch = packet.pitch;
 }
 
 int64_t Player::to_timestamp(std::chrono::steady_clock::time_point time) {
