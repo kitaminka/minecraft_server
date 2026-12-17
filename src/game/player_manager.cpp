@@ -63,18 +63,14 @@ void PlayerManager::handle_packet(int fd, int packet_id, ByteReader& reader) {
     player->handle_keep_alive(reader);
     break;
   case serverbound::PlayerPosition::ID:
-    handle_player_position(player, reader);
-    break;
   case serverbound::PlayerLook::ID:
-    handle_player_look(player, reader);
-    break;
   case serverbound::PlayerPositionAndLook::ID:
-    handle_player_position_and_look(player, reader);
+    handle_movement(player, packet_id, reader);
     break;
   }
 }
 
-void handle_movement(Player* player, int packet_id, ByteReader& reader) {
+void PlayerManager::handle_movement(Player* player, int packet_id, ByteReader& reader) {
   Player::Location old_location = player->get_location();
 
   switch (packet_id) {
@@ -88,65 +84,41 @@ void handle_movement(Player* player, int packet_id, ByteReader& reader) {
     player->handle_player_position_and_look(reader);
     break;
   }
-}
 
-void PlayerManager::handle_player_position(Player* player, ByteReader& reader) {
-  Player::Location old_pos = player->get_location();
-  player->handle_player_position(reader);
-  const Player::Location& new_pos = player->get_location();
+  const Player::Location& new_location = player->get_location();
 
-  clientbound::EntityLookAndRelativeMove move_packet;
-  move_packet.entity_id = player->get_entity_id();
-  move_packet.delta_x = (new_pos.x * 32 - old_pos.x * 32) * 128;
-  move_packet.delta_y = (new_pos.y * 32 - old_pos.y * 32) * 128;
-  move_packet.delta_z = (new_pos.z * 32 - old_pos.z * 32) * 128;
-  move_packet.pitch = static_cast<uint8_t>(new_pos.pitch * 256.0f / 360.0f);
-  move_packet.yaw = static_cast<uint8_t>(new_pos.yaw * 256.0f / 360.0f);
-  broadcast(move_packet, player->get_entity_id());
+  // TODO: Implement on_ground
+  if (packet_id == serverbound::PlayerPosition::ID) {
+    clientbound::EntityRelativeMove movement_packet{
+      .entity_id = player->get_entity_id(),
+      .delta_x = coord_delta(new_location.x, old_location.x),
+      .delta_y = coord_delta(new_location.y, old_location.y),
+      .delta_z = coord_delta(new_location.z, old_location.z)
+    };
+    broadcast(movement_packet, player->get_entity_id());
+  } else if (packet_id == serverbound::PlayerLook::ID) {
+    clientbound::EntityLook movement_packet{
+      .entity_id = player->get_entity_id(),
+      .yaw = new_location.yaw,
+      .pitch = new_location.pitch
+    };
+    broadcast(movement_packet, player->get_entity_id());
+  } else if (packet_id == serverbound::PlayerPositionAndLook::ID) {
+    clientbound::EntityLookAndRelativeMove movement_packet{
+      .entity_id = player->get_entity_id(),
+      .delta_x = coord_delta(new_location.x, old_location.x),
+      .delta_y = coord_delta(new_location.y, old_location.y),
+      .delta_z = coord_delta(new_location.z, old_location.z),
+      .yaw = new_location.yaw,
+      .pitch = new_location.pitch
+    };
+    broadcast(movement_packet, player->get_entity_id());
+  }
 
-  clientbound::EntityHeadLook head_packet;
-  head_packet.entity_id = player->get_entity_id();
-  head_packet.head_yaw = static_cast<uint8_t>(new_pos.yaw * 256.0f / 360.0f);
-  broadcast(head_packet, player->get_entity_id());
-}
-
-void PlayerManager::handle_player_look(Player* player, ByteReader& reader) {
-  Player::Location old_pos = player->get_location();
-  player->handle_player_look(reader);
-  const Player::Location& new_pos = player->get_location();
-
-  clientbound::EntityLookAndRelativeMove move_packet;
-  move_packet.entity_id = player->get_entity_id();
-  move_packet.delta_x = (new_pos.x * 32 - old_pos.x * 32) * 128;
-  move_packet.delta_y = (new_pos.y * 32 - old_pos.y * 32) * 128;
-  move_packet.delta_z = (new_pos.z * 32 - old_pos.z * 32) * 128;
-  move_packet.pitch = static_cast<uint8_t>(new_pos.pitch * 256.0f / 360.0f);
-  move_packet.yaw = static_cast<uint8_t>(new_pos.yaw * 256.0f / 360.0f);
-  broadcast(move_packet, player->get_entity_id());
-
-  clientbound::EntityHeadLook head_packet;
-  head_packet.entity_id = player->get_entity_id();
-  head_packet.head_yaw = static_cast<uint8_t>(new_pos.yaw * 256.0f / 360.0f);
-  broadcast(head_packet, player->get_entity_id());
-}
-
-void PlayerManager::handle_player_position_and_look(Player* player, ByteReader& reader) {
-  Player::Location old_pos = player->get_location();
-  player->handle_player_position_and_look(reader);
-  const Player::Location& new_pos = player->get_location();
-
-  clientbound::EntityLookAndRelativeMove move_packet;
-  move_packet.entity_id = player->get_entity_id();
-  move_packet.delta_x = (new_pos.x * 32 - old_pos.x * 32) * 128;
-  move_packet.delta_y = (new_pos.y * 32 - old_pos.y * 32) * 128;
-  move_packet.delta_z = (new_pos.z * 32 - old_pos.z * 32) * 128;
-  move_packet.pitch = static_cast<uint8_t>(new_pos.pitch * 256.0f / 360.0f);
-  move_packet.yaw = static_cast<uint8_t>(new_pos.yaw * 256.0f / 360.0f);
-  broadcast(move_packet, player->get_entity_id());
-
-  clientbound::EntityHeadLook head_packet;
-  head_packet.entity_id = player->get_entity_id();
-  head_packet.head_yaw = static_cast<uint8_t>(new_pos.yaw * 256.0f / 360.0f);
+  clientbound::EntityHeadLook head_packet{
+    .entity_id = player->get_entity_id(),
+    .head_yaw = new_location.yaw
+  };
   broadcast(head_packet, player->get_entity_id());
 }
 
@@ -198,4 +170,8 @@ std::vector<clientbound::PlayerListItem::AddPlayer::Entry> PlayerManager::get_pl
   }
 
   return player_entries;
+}
+
+int16_t PlayerManager::coord_delta(double new_coord, double old_coord) {
+  return static_cast<int16_t>((new_coord * 32.0 - old_coord * 32.0) * 128.0);
 }
