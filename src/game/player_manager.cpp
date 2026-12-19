@@ -22,33 +22,17 @@ void PlayerManager::spawn_player(int fd) {
   add_player_packet.players.push_back({.uuid = player->get_uuid(), .name = player->get_username()});
   broadcast(add_player_packet, player->get_entity_id());
 
-  clientbound::SpawnPlayer spawn_player_packet;
-  spawn_player_packet.player_uuid = player->get_uuid();
-  spawn_player_packet.entity_id = player->get_entity_id();
-  const Player::Location& position = player->get_location();
-  spawn_player_packet.x = position.x;
-  spawn_player_packet.y = position.y;
-  spawn_player_packet.z = position.z;
-  spawn_player_packet.pitch = position.pitch;
-  spawn_player_packet.yaw = position.yaw;
-  broadcast(spawn_player_packet, player->get_entity_id());
+  broadcast(make_spawn_packet(*player), player->get_entity_id());
 
   clientbound::PlayerListItem::AddPlayer full_list_packet;
   full_list_packet.players = get_player_list();
   player->send_packet(full_list_packet);
 
   for (auto& [id, other_player] : players) {
-    if (id == player->get_entity_id()) continue;
-    clientbound::SpawnPlayer spawn_player_packet;
-    spawn_player_packet.player_uuid = other_player.get_uuid();
-    spawn_player_packet.entity_id = other_player.get_entity_id();
-    const Player::Location& position = other_player.get_location();
-    spawn_player_packet.x = position.x;
-    spawn_player_packet.y = position.y;
-    spawn_player_packet.z = position.z;
-    spawn_player_packet.pitch = position.pitch;
-    spawn_player_packet.yaw = position.yaw;
-    player->send_packet(spawn_player_packet);
+    if (id == player->get_entity_id()) {
+      continue;
+    }
+    player->send_packet(make_spawn_packet(other_player));
   }
 }
 
@@ -89,42 +73,32 @@ void PlayerManager::handle_movement(Player* player, int packet_id, ByteReader& r
 
   // TODO: Implement on_ground
   if (packet_id == serverbound::PlayerPosition::ID) {
-    clientbound::EntityRelativeMove movement_packet{
-      .entity_id = player->get_entity_id(),
-      .delta_x = coord_delta(new_location.x, old_location.x),
-      .delta_y = coord_delta(new_location.y, old_location.y),
-      .delta_z = coord_delta(new_location.z, old_location.z)
-    };
+    clientbound::EntityRelativeMove movement_packet{.entity_id = player->get_entity_id(),
+                                                    .delta_x = coord_delta(new_location.x, old_location.x),
+                                                    .delta_y = coord_delta(new_location.y, old_location.y),
+                                                    .delta_z = coord_delta(new_location.z, old_location.z)};
     broadcast(movement_packet, player->get_entity_id());
   } else if (packet_id == serverbound::PlayerLook::ID) {
-    clientbound::EntityLook movement_packet{
-      .entity_id = player->get_entity_id(),
-      .yaw = new_location.yaw,
-      .pitch = new_location.pitch
-    };
+    clientbound::EntityLook movement_packet{.entity_id = player->get_entity_id(), .yaw = new_location.yaw, .pitch = new_location.pitch};
     broadcast(movement_packet, player->get_entity_id());
   } else if (packet_id == serverbound::PlayerPositionAndLook::ID) {
-    clientbound::EntityLookAndRelativeMove movement_packet{
-      .entity_id = player->get_entity_id(),
-      .delta_x = coord_delta(new_location.x, old_location.x),
-      .delta_y = coord_delta(new_location.y, old_location.y),
-      .delta_z = coord_delta(new_location.z, old_location.z),
-      .yaw = new_location.yaw,
-      .pitch = new_location.pitch
-    };
+    clientbound::EntityLookAndRelativeMove movement_packet{.entity_id = player->get_entity_id(),
+                                                           .delta_x = coord_delta(new_location.x, old_location.x),
+                                                           .delta_y = coord_delta(new_location.y, old_location.y),
+                                                           .delta_z = coord_delta(new_location.z, old_location.z),
+                                                           .yaw = new_location.yaw,
+                                                           .pitch = new_location.pitch};
     broadcast(movement_packet, player->get_entity_id());
   }
 
-  clientbound::EntityHeadLook head_packet{
-    .entity_id = player->get_entity_id(),
-    .head_yaw = new_location.yaw
-  };
+  clientbound::EntityHeadLook head_packet{.entity_id = player->get_entity_id(), .head_yaw = new_location.yaw};
   broadcast(head_packet, player->get_entity_id());
 }
 
 void PlayerManager::remove_player(int fd) {
   Player* player = get_player_by_fd(fd);
-  if (!player) return;
+  if (!player)
+    return;
 
   clientbound::PlayerListItem::RemovePlayer remove_player_packet;
   remove_player_packet.players.push_back(player->get_uuid());
@@ -174,4 +148,15 @@ std::vector<clientbound::PlayerListItem::AddPlayer::Entry> PlayerManager::get_pl
 
 int16_t PlayerManager::coord_delta(double new_coord, double old_coord) {
   return static_cast<int16_t>((new_coord * 32.0 - old_coord * 32.0) * 128.0);
+}
+
+clientbound::SpawnPlayer PlayerManager::make_spawn_packet(const Player& player) {
+  const Player::Location& location = player.get_location();
+  return clientbound::SpawnPlayer{.entity_id = player.get_entity_id(),
+                                  .player_uuid = player.get_uuid(),
+                                  .x = location.x,
+                                  .y = location.y,
+                                  .z = location.z,
+                                  .yaw = location.yaw,
+                                  .pitch = location.pitch};
 }

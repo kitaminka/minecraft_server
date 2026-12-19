@@ -43,9 +43,7 @@ void GameServer::remove_player(int fd) { player_manager.remove_player(fd); }
 
 int32_t GameServer::get_entity_id() { return next_entity_id++; }
 
-void GameServer::player_handle_packet(int fd, int packet_id, ByteReader& reader) {
-  player_manager.handle_packet(fd, packet_id, reader);
-}
+void GameServer::player_handle_packet(int fd, int packet_id, ByteReader& reader) { player_manager.handle_packet(fd, packet_id, reader); }
 
 std::string GameServer::get_status_json() {
   const auto& cfg = config.get_data();

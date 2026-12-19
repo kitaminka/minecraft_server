@@ -2,8 +2,8 @@
 #include "protocol/types.hpp"
 
 #include <bit>
-#include <cstdint>
 #include <cmath>
+#include <cstdint>
 
 ByteWriter::ByteWriter(std::vector<uint8_t>& buffer) : buffer(buffer) {}
 

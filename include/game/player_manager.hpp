@@ -45,4 +45,5 @@ private:
   std::unordered_map<int, int32_t> fd_to_entity_id;
 
   static int16_t coord_delta(double new_coord, double old_coord);
+  static clientbound::SpawnPlayer make_spawn_packet(const Player& player);
 };

@@ -213,8 +213,8 @@ struct SpawnPlayer {
   double y{0};
   double z{0};
 
-  uint8_t yaw{0};
-  uint8_t pitch{0};
+  Angle yaw{0};
+  Angle pitch{0};
 
   // TODO: Add entity metadata
 
@@ -224,8 +224,8 @@ struct SpawnPlayer {
     writer.write_double(x);
     writer.write_double(y);
     writer.write_double(z);
-    writer.write_byte(yaw);
-    writer.write_byte(pitch);
+    writer.write_angle(yaw);
+    writer.write_angle(pitch);
     writer.write_byte(0xFF); // End of entity metadata
   }
 };
