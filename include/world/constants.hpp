@@ -1,6 +1,9 @@
 #pragma once
 
+#include <cstdint>
+
 namespace world {
+constexpr int8_t VERSION = 0;
 constexpr int MAX_HEIGHT = 256;
 constexpr int SECTION_SIZE = 16;
 constexpr int SECTION_COUNT = MAX_HEIGHT / SECTION_SIZE;

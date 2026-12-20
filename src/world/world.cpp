@@ -6,6 +6,7 @@
 #include "world/constants.hpp"
 
 #include <bitset>
+#include <cstddef>
 #include <cstdint>
 #include <iostream>
 #include <memory>
@@ -59,22 +60,20 @@ EncodedChunk World::encode_chunk(const Chunk& chunk) {
 
     writer.write_varint(blocks.size());
 
-    for (auto block : blocks) {
-      writer.write_long(block);
+    for (auto value : blocks) {
+      writer.write_long(value);
     }
 
-    for (int j = 0; j < SECTION_BLOCK_COUNT; j += 2) {
+    for (std::size_t j = 0; j < section->block_light.size(); j += 2) {
       writer.write_byte(section->block_light.at(j) | section->block_light.at(j + 1) << 4);
     }
 
-    for (int j = 0; j < SECTION_BLOCK_COUNT; j += 2) {
+    for (std::size_t j = 0; j < section->sky_light.size(); j += 2) {
       writer.write_byte(section->sky_light.at(j) | section->sky_light.at(j + 1) << 4);
     }
   }
 
-  for (auto biome : chunk.biomes) {
-    writer.write_byte(biome);
-  }
+  writer.write_bytes(chunk.biomes);
 
   return encoded_chunk;
 }

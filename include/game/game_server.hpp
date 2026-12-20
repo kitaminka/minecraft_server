@@ -5,10 +5,10 @@
 #include "io/timer.hpp"
 #include "protocol/client_session.hpp"
 #include "protocol/types.hpp"
+#include "world/world.hpp"
 
 #include <cstdint>
 #include <string_view>
-#include <unordered_map>
 
 class GameServer {
 public:
@@ -26,6 +26,8 @@ public:
 
 private:
   const config::ServerConfig& config;
+
+  world::World world;
 
   PlayerManager player_manager;
   Timer keep_alive_timer;

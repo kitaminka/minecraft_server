@@ -1,6 +1,5 @@
 #include "game/player_manager.hpp"
 #include "game/player.hpp"
-#include "logger/logger.hpp"
 #include "protocol/packets/play_packets.hpp"
 
 #include <cstdint>

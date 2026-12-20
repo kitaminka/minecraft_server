@@ -1,16 +1,11 @@
 #include "game/player.hpp"
-#include "game/game_server.hpp"
 #include "logger/logger.hpp"
 #include "protocol/client_session.hpp"
 #include "protocol/packets/play_packets.hpp"
 #include "protocol/types.hpp"
-#include "world/chunk.hpp"
-#include "world/world.hpp"
 
-#include <bitset>
 #include <chrono>
 #include <cstdint>
-#include <iostream>
 
 void Player::keep_alive() {
   auto now = std::chrono::steady_clock::now();
@@ -45,19 +40,12 @@ void Player::spawn() {
   clientbound::PlayerAbilities abilities_packet;
   session.send_packet(abilities_packet);
 
-  clientbound::PlayerPositionAndLook pos_packet;
-  pos_packet.teleport_id = 1;
-  pos_packet.x = location.x;
-  pos_packet.y = location.y;
-  pos_packet.z = location.z;
-  session.send_packet(pos_packet);
-
-  world::EncodedChunk chunk = world::World::encode_chunk(world::World::get_chunk(0, 0));
-
-  clientbound::ChunkData chunk_packet;
-  chunk_packet.sections_mask = chunk.sections_mask;
-  chunk_packet.data = chunk.data;
-  session.send_packet(chunk_packet);
+  clientbound::PlayerPositionAndLook loc_packet;
+  loc_packet.teleport_id = 1;
+  loc_packet.x = location.x;
+  loc_packet.y = location.y;
+  loc_packet.z = location.z;
+  session.send_packet(loc_packet);
 }
 
 int32_t Player::get_entity_id() const { return entity_id; }

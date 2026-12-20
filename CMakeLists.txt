@@ -37,7 +37,11 @@ add_library(ms_game STATIC
     src/game/player_manager.cpp
     src/game/player.cpp
 )
-add_library(ms_world STATIC src/world/world.cpp)
+add_library(ms_world STATIC
+    src/world/world.cpp
+    src/world/chunk.cpp
+    src/world/chunk_storage.cpp
+)
 
 add_executable(minecraft_server
     src/application.cpp

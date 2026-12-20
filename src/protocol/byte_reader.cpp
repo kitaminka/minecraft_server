@@ -3,7 +3,6 @@
 #include <cstdint>
 #include <stdexcept>
 
-#include "logger/logger.hpp"
 #include "protocol/byte_reader.hpp"
 #include "protocol/types.hpp"
 
@@ -16,6 +15,15 @@ uint8_t ByteReader::read_byte() {
   uint8_t value = buffer[cursor_pos];
   cursor_pos++;
   return value;
+}
+
+std::span<const uint8_t> ByteReader::read_bytes(size_t count) {
+  if (size_t(cursor_pos) + count > buffer.size()) {
+    throw std::runtime_error("Trying to read outside buffer");
+  }
+  auto view = buffer.subspan(cursor_pos, count);
+  cursor_pos += static_cast<int>(count);
+  return view;
 }
 
 int32_t ByteReader::read_varint() {
@@ -56,6 +64,8 @@ uint64_t ByteReader::read_be(int byte_count) {
   }
   return res;
 }
+
+int32_t ByteReader::read_int() { return static_cast<int32_t>(read_be(sizeof(int32_t))); }
 
 uint16_t ByteReader::read_unsigned_short() { return static_cast<uint16_t>(read_be(sizeof(uint16_t))); }
 

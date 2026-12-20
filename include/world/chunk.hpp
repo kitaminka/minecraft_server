@@ -4,9 +4,12 @@
 #include "world/constants.hpp"
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <vector>
+#include <span>
 
 namespace world {
 struct ChunkSection {
@@ -28,4 +31,18 @@ struct EncodedChunk {
   VarInt sections_mask{0};
   std::vector<uint8_t> data;
 };
+
+struct ChunkPos {
+  int32_t x{0};
+  int32_t z{0};
+
+  bool operator==(const ChunkPos& pos) const = default;
+};
+
+struct ChunkPosHash {
+  std::size_t operator()(const ChunkPos& pos) const noexcept;
+};
+
+std::vector<uint8_t> serialize_chunk(const Chunk& chunk);
+std::optional<Chunk> deserialize_chunk(std::span<const uint8_t> data);
 }
