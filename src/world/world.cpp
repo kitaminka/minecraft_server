@@ -10,11 +10,44 @@
 #include <cstdint>
 #include <iostream>
 #include <memory>
+#include <utility>
 #include <vector>
 
 using namespace world;
 
-Chunk World::get_chunk(int chunk_x, int chunk_y) {
+World::World(std::filesystem::path regions_dir) : storage(std::move(regions_dir)) {}
+
+const Chunk& World::get_chunk(int chunk_x, int chunk_z) {
+  ChunkPos pos{chunk_x, chunk_z};
+  if (auto it = loaded_chunks.find(pos); it != loaded_chunks.end()) {
+    return it->second;
+  }
+
+  std::optional<Chunk> loaded = storage.load(pos);
+  if (loaded.has_value()) {
+    auto [it, _] = loaded_chunks.emplace(pos, std::move(*loaded));
+    return it->second;
+  }
+
+  Chunk generated = generate_chunk(chunk_x, chunk_z);
+  storage.save(pos, generated);
+  auto [it, _] = loaded_chunks.emplace(pos, std::move(generated));
+  return it->second;
+}
+
+void World::save_chunk(ChunkPos pos) {
+  if (auto it = loaded_chunks.find(pos); it != loaded_chunks.end()) {
+    storage.save(pos, it->second);
+  }
+}
+
+void World::save_all() {
+  for (const auto& [pos, chunk] : loaded_chunks) {
+    storage.save(pos, chunk);
+  }
+}
+
+Chunk World::generate_chunk(int chunk_x, int chunk_z) {
   Chunk chunk;
 
   chunk.sections[0] = std::make_unique<ChunkSection>();

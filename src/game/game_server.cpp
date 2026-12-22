@@ -12,9 +12,11 @@
 
 #include <chrono>
 #include <cstdint>
+#include <filesystem>
 
 GameServer::GameServer(const config::ServerConfig& config, Epoll& epoll)
-    : config(config), keep_alive_timer(epoll, std::chrono::milliseconds(5000), [this]() { keep_alive_callback(); }) {}
+    : config(config), world(std::filesystem::read_symlink("/proc/self/exe").parent_path() / "world" / "regions"),
+      keep_alive_timer(epoll, std::chrono::milliseconds(5000), [this]() { keep_alive_callback(); }) {}
 
 void GameServer::keep_alive_callback() {
   player_manager.for_each([](Player& player) { player.keep_alive(); });
