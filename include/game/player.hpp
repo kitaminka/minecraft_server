@@ -3,10 +3,17 @@
 #include "protocol/byte_reader.hpp"
 #include "protocol/client_session.hpp"
 #include "protocol/types.hpp"
+#include "world/chunk.hpp"
 
 #include <chrono>
 #include <cstdint>
+#include <optional>
 #include <string>
+#include <unordered_set>
+
+namespace world {
+class World;
+}
 
 class Player {
 public:
@@ -21,6 +28,7 @@ public:
   Player(ClientSession& session, int32_t entity_id, std::string_view username, UUID uuid);
 
   void spawn();
+  void update_chunks(world::World& world, int view_distance);
 
   void keep_alive();
 
@@ -46,11 +54,15 @@ private:
 
   Location location;
 
+  std::optional<world::ChunkPos> last_chunk_pos;
+  std::unordered_set<world::ChunkPos, world::ChunkPosHash> loaded_chunks;
+
   std::chrono::steady_clock::time_point last_keep_alive{std::chrono::steady_clock::now()};
   bool keep_alive_replied{true};
 
   ClientSession& session;
 
+  static world::ChunkPos to_chunk_pos(double x, double z);
   int64_t to_timestamp(std::chrono::steady_clock::time_point time);
 
   void send_keep_alive(std::chrono::steady_clock::time_point now);

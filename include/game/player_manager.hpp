@@ -9,8 +9,14 @@
 #include <unordered_map>
 #include <vector>
 
+namespace world {
+class World;
+}
+
 class PlayerManager {
 public:
+  explicit PlayerManager(world::World& world);
+
   void add_player(int fd, Player player);
   void spawn_player(int fd);
   void remove_player(int fd);
@@ -41,6 +47,9 @@ public:
   }
 
 private:
+  static constexpr int VIEW_DISTANCE = 4;
+
+  world::World& world;
   std::unordered_map<int32_t, Player> players;
   std::unordered_map<int, int32_t> fd_to_entity_id;
 

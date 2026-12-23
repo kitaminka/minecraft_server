@@ -3,9 +3,13 @@
 #include "protocol/client_session.hpp"
 #include "protocol/packets/play_packets.hpp"
 #include "protocol/types.hpp"
+#include "world/world.hpp"
 
 #include <chrono>
+#include <cmath>
 #include <cstdint>
+#include <cstdlib>
+#include <utility>
 
 void Player::keep_alive() {
   auto now = std::chrono::steady_clock::now();
@@ -46,6 +50,48 @@ void Player::spawn() {
   loc_packet.y = location.y;
   loc_packet.z = location.z;
   session.send_packet(loc_packet);
+}
+
+void Player::update_chunks(world::World& world, int view_distance) {
+  world::ChunkPos center = to_chunk_pos(location.x, location.z);
+  if (last_chunk_pos == center) {
+    return;
+  }
+  last_chunk_pos = center;
+
+  for (auto it = loaded_chunks.begin(); it != loaded_chunks.end();) {
+    if (std::abs(it->x - center.x) > view_distance || std::abs(it->z - center.z) > view_distance) {
+      clientbound::UnloadChunk unload_packet{.chunk_x = it->x, .chunk_z = it->z};
+      session.send_packet(unload_packet);
+      it = loaded_chunks.erase(it);
+    } else {
+      ++it;
+    }
+  }
+
+  for (int32_t cx = center.x - view_distance; cx <= center.x + view_distance; cx++) {
+    for (int32_t cz = center.z - view_distance; cz <= center.z + view_distance; cz++) {
+      world::ChunkPos pos{cx, cz};
+      if (loaded_chunks.contains(pos)) {
+        continue;
+      }
+
+      const world::Chunk& chunk = world.get_chunk(cx, cz);
+      world::EncodedChunk encoded = world::World::encode_chunk(chunk);
+      clientbound::ChunkData chunk_packet{.chunk_x = cx,
+                                          .chunk_z = cz,
+                                          .all_sections = true,
+                                          .sections_mask = encoded.sections_mask,
+                                          .data = std::move(encoded.data),
+                                          .block_entity_count = 0};
+      session.send_packet(chunk_packet);
+      loaded_chunks.insert(pos);
+    }
+  }
+}
+
+world::ChunkPos Player::to_chunk_pos(double x, double z) {
+  return world::ChunkPos{static_cast<int32_t>(std::floor(x / 16.0)), static_cast<int32_t>(std::floor(z / 16.0))};
 }
 
 int32_t Player::get_entity_id() const { return entity_id; }

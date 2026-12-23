@@ -159,6 +159,18 @@ struct ChunkData {
   }
 };
 
+struct UnloadChunk {
+  static constexpr VarInt ID = 0x1D;
+
+  int32_t chunk_x{0};
+  int32_t chunk_z{0};
+
+  void write(ByteWriter& writer) const {
+    writer.write_int(chunk_x);
+    writer.write_int(chunk_z);
+  }
+};
+
 namespace PlayerListItem {
 enum class Action : VarInt { AddPlayer, UpdateGamemode, UpdateLatency, UpdateDisplayName, RemovePlayer };
 

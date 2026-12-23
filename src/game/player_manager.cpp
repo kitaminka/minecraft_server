@@ -1,8 +1,11 @@
 #include "game/player_manager.hpp"
 #include "game/player.hpp"
 #include "protocol/packets/play_packets.hpp"
+#include "world/world.hpp"
 
 #include <cstdint>
+
+PlayerManager::PlayerManager(world::World& world) : world(world) {}
 
 void PlayerManager::add_player(int fd, Player player) {
   int32_t entity_id = player.get_entity_id();
@@ -16,6 +19,7 @@ void PlayerManager::spawn_player(int fd) {
     return;
   }
   player->spawn();
+  player->update_chunks(world, VIEW_DISTANCE);
 
   clientbound::PlayerListItem::AddPlayer add_player_packet;
   add_player_packet.players.push_back({.uuid = player->get_uuid(), .name = player->get_username()});
@@ -69,6 +73,9 @@ void PlayerManager::handle_movement(Player* player, int packet_id, ByteReader& r
   }
 
   const Player::Location& new_location = player->get_location();
+  if (packet_id == serverbound::PlayerPosition::ID || packet_id == serverbound::PlayerPositionAndLook::ID) {
+    player->update_chunks(world, VIEW_DISTANCE);
+  }
 
   // TODO: Implement on_ground
   if (packet_id == serverbound::PlayerPosition::ID) {
