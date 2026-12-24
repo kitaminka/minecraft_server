@@ -12,7 +12,7 @@
 
 using namespace world;
 
-std::size_t ChunkPosHash::operator()(const ChunkPos &pos) const noexcept {
+std::size_t ChunkPosHash::operator()(const ChunkPos& pos) const noexcept {
   // Casting int32_t -> uint32_t -> uint64_t to avoid overwriting unwanted bits when pos contains negative values
   uint64_t key = static_cast<uint64_t>(static_cast<uint32_t>(pos.x)) << 32 | static_cast<uint32_t>(pos.z);
   return std::hash<uint64_t>{}(key);
@@ -74,9 +74,11 @@ std::optional<Chunk> world::deserialize_chunk(std::span<const uint8_t> data) {
     ByteReader reader(data);
 
     uint8_t version = reader.read_byte();
-    if (version != VERSION) return std::nullopt;
+    if (version != VERSION)
+      return std::nullopt;
     uint8_t compression = reader.read_byte();
-    if (compression) return std::nullopt;
+    if (compression)
+      return std::nullopt;
 
     uint16_t section_mask = reader.read_unsigned_short();
 

@@ -22,8 +22,7 @@ void PlayerManager::spawn_player(int fd) {
   player->update_chunks(world, view_distance);
 
   clientbound::PlayerListItem::AddPlayer add_player_packet;
-  add_player_packet.players.push_back(
-      {.uuid = player->get_uuid(), .name = player->get_username(), .gamemode = Gamemode::Creative});
+  add_player_packet.players.push_back({.uuid = player->get_uuid(), .name = player->get_username(), .gamemode = Gamemode::Creative});
   broadcast(add_player_packet, player->get_entity_id());
 
   broadcast(make_spawn_packet(*player), player->get_entity_id());
@@ -147,8 +146,7 @@ std::vector<clientbound::PlayerListItem::AddPlayer::Entry> PlayerManager::get_pl
   std::vector<clientbound::PlayerListItem::AddPlayer::Entry> player_entries;
 
   for (auto& [id, player] : players) {
-    player_entries.push_back(
-        {.uuid = player.get_uuid(), .name = player.get_username(), .gamemode = Gamemode::Creative});
+    player_entries.push_back({.uuid = player.get_uuid(), .name = player.get_username(), .gamemode = Gamemode::Creative});
   }
 
   return player_entries;
