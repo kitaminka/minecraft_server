@@ -16,7 +16,7 @@
 
 GameServer::GameServer(const config::ServerConfig& config, Epoll& epoll)
     : config(config), world(std::filesystem::read_symlink("/proc/self/exe").parent_path() / "world" / "regions"),
-      player_manager(world),
+      player_manager(world, config.get_data().view_distance),
       keep_alive_timer(epoll, std::chrono::milliseconds(5000), [this]() { keep_alive_callback(); }) {}
 
 void GameServer::keep_alive_callback() {

@@ -71,6 +71,8 @@ void ServerConfig::load() {
       new_data.port = std::stoi(std::string(value));
     } else if (key == "max_players") {
       new_data.max_players = std::stoi(std::string(value));
+    } else if (key == "view_distance") {
+      new_data.view_distance = std::stoi(std::string(value));
     } else if (key == "motd") {
       new_data.motd = value;
     } else if (key == "debug_log") {
@@ -92,6 +94,7 @@ void ServerConfig::save() const {
   file << "# Minecraft server configuration" << '\n';
   file << "port=" << data.port << '\n';
   file << "max_players=" << data.max_players << '\n';
+  file << "view_distance=" << data.view_distance << '\n';
   file << "motd=" << data.motd << '\n';
   file << "debug_log=" << data.debug_log << '\n';
 }

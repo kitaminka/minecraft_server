@@ -9,6 +9,7 @@ namespace config {
 struct ConfigData {
   uint16_t port{25565};
   int max_players{20};
+  int view_distance{10};
   std::string motd = "1.12.2 server";
   bool debug_log = false;
 };
