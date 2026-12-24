@@ -39,9 +39,11 @@ Player::Player(ClientSession& session, int32_t entity_id, std::string_view usern
 void Player::spawn() {
   clientbound::JoinGame join_packet;
   join_packet.entity_id = entity_id;
+  join_packet.gamemode = Gamemode::Creative;
   session.send_packet(join_packet);
 
   clientbound::PlayerAbilities abilities_packet;
+  abilities_packet.flags = 0x01 | 0x04 | 0x08; // Invulnerable, Allow Flying, Creative Mode
   session.send_packet(abilities_packet);
 
   clientbound::PlayerPositionAndLook loc_packet;

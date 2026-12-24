@@ -67,7 +67,6 @@ namespace clientbound {
 struct JoinGame {
   static constexpr VarInt ID = 0x23;
 
-  enum class Gamemode { Survival, Creative, Adventure, Spectator };
   enum class Dimension { Nether = -1, Overworld = 0, End = 1 };
   enum class Difficulty { Peaceful, Easy, Normal, Hard };
 
@@ -180,7 +179,7 @@ struct AddPlayer {
   struct Entry {
     UUID uuid;
     std::string name;
-    VarInt gamemode{0};
+    Gamemode gamemode{Gamemode::Survival};
     VarInt ping{0};
     bool has_display_name{false};
   };
@@ -193,7 +192,7 @@ struct AddPlayer {
       writer.write_bytes(p.uuid);
       writer.write_string(p.name);
       writer.write_varint(0); // prop_count
-      writer.write_varint(p.gamemode);
+      writer.write_varint(static_cast<VarInt>(p.gamemode));
       writer.write_varint(p.ping);
       writer.write_bool(p.has_display_name);
     }
