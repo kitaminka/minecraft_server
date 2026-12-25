@@ -19,6 +19,7 @@ add_library(ms_log STATIC src/logger/logger.cpp)
 add_library(ms_config STATIC src/config/config.cpp)
 add_library(ms_io STATIC
     src/io/epoll.cpp
+    src/io/event_fd.cpp
     src/io/unique_fd.cpp
     src/io/signal_handler.cpp
     src/io/timer.cpp
@@ -72,8 +73,8 @@ target_link_libraries(ms_game
     PRIVATE ms_log ms_world OpenSSL::Crypto nlohmann_json::nlohmann_json
 )
 target_link_libraries(ms_world
-    PUBLIC ms_options ms_protocol
-    PRIVATE ms_log
+    PUBLIC ms_options ms_protocol ms_io
+    PRIVATE ms_log Threads::Threads
 )
 
 target_link_libraries(minecraft_server

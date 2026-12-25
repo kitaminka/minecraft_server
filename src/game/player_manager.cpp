@@ -39,6 +39,19 @@ void PlayerManager::spawn_player(int fd) {
   }
 }
 
+void PlayerManager::on_chunk_ready(world::ChunkPos pos) {
+  const world::Chunk* chunk = world.get_loaded_chunk(pos);
+  if (!chunk) {
+    return;
+  }
+
+  for (auto& [id, player] : players) {
+    if (player.needs_chunk(pos, view_distance)) {
+      player.send_chunk(pos, *chunk);
+    }
+  }
+}
+
 void PlayerManager::handle_packet(int fd, int packet_id, ByteReader& reader) {
   auto player = get_player_by_fd(fd);
   if (!player) {

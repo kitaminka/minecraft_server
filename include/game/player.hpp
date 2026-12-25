@@ -29,6 +29,8 @@ public:
 
   void spawn();
   void update_chunks(world::World& world, int view_distance);
+  bool needs_chunk(world::ChunkPos pos, int view_distance) const;
+  void send_chunk(world::ChunkPos pos, const world::Chunk& chunk);
 
   void keep_alive();
 

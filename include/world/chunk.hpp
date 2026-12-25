@@ -25,6 +25,8 @@ struct Chunk {
   Chunk() {
     biomes.fill(1); // Plains biome
   }
+
+  Chunk clone() const;
 };
 
 struct EncodedChunk {

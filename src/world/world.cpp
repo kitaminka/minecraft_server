@@ -15,35 +15,108 @@
 
 using namespace world;
 
-World::World(std::filesystem::path regions_dir) : storage(std::move(regions_dir)) {}
+World::World(std::filesystem::path regions_dir, Epoll& epoll, std::function<void(ChunkPos)> on_chunk_ready)
+    : storage(std::move(regions_dir)), on_chunk_ready(std::move(on_chunk_ready)),
+      event_fd(epoll, [this]() { process_completed_chunks(); }), worker([this]() { worker_loop(); }) {}
 
-const Chunk& World::get_chunk(int chunk_x, int chunk_z) {
-  ChunkPos pos{chunk_x, chunk_z};
+World::~World() {
+  {
+    std::lock_guard lock(queue_mutex);
+    stopping = true;
+  }
+  queue_cv.notify_all();
+  if (worker.joinable()) {
+    worker.join();
+  }
+}
+
+const Chunk* World::get_loaded_chunk(ChunkPos pos) const {
   if (auto it = loaded_chunks.find(pos); it != loaded_chunks.end()) {
-    return it->second;
+    return &it->second;
+  }
+  return nullptr;
+}
+
+void World::request_chunk(ChunkPos pos) {
+  if (loaded_chunks.contains(pos) || pending_chunks.contains(pos)) {
+    return;
   }
 
-  std::optional<Chunk> loaded = storage.load(pos);
-  if (loaded.has_value()) {
-    auto [it, _] = loaded_chunks.emplace(pos, std::move(*loaded));
-    return it->second;
+  pending_chunks.insert(pos);
+  {
+    std::lock_guard lock(queue_mutex);
+    task_queue.push_back(LoadTask{pos});
   }
-
-  Chunk generated = generate_chunk(chunk_x, chunk_z);
-  storage.save(pos, generated);
-  auto [it, _] = loaded_chunks.emplace(pos, std::move(generated));
-  return it->second;
+  queue_cv.notify_one();
 }
 
 void World::save_chunk(ChunkPos pos) {
   if (auto it = loaded_chunks.find(pos); it != loaded_chunks.end()) {
-    storage.save(pos, it->second);
+    {
+      std::lock_guard lock(queue_mutex);
+      task_queue.push_back(SaveTask{pos, it->second.clone()});
+    }
+    queue_cv.notify_one();
   }
 }
 
 void World::save_all() {
-  for (const auto& [pos, chunk] : loaded_chunks) {
-    storage.save(pos, chunk);
+  {
+    std::lock_guard lock(queue_mutex);
+    for (const auto& [pos, chunk] : loaded_chunks) {
+      task_queue.push_back(SaveTask{pos, chunk.clone()});
+    }
+  }
+  queue_cv.notify_one();
+}
+
+void World::worker_loop() {
+  while (true) {
+    Task task;
+    {
+      std::unique_lock lock(queue_mutex);
+      queue_cv.wait(lock, [this]() { return stopping || !task_queue.empty(); });
+      if (stopping && task_queue.empty()) {
+        return;
+      }
+      task = std::move(task_queue.front());
+      task_queue.pop_front();
+    }
+
+    if (auto* load_task = std::get_if<LoadTask>(&task)) {
+      Chunk chunk = [&]() {
+        if (std::optional<Chunk> loaded = storage.load(load_task->pos)) {
+          return std::move(*loaded);
+        }
+        Chunk generated = generate_chunk(load_task->pos.x, load_task->pos.z);
+        storage.save(load_task->pos, generated);
+        return generated;
+      }();
+
+      {
+        std::lock_guard lock(completed_mutex);
+        completed_chunks.push_back({load_task->pos, std::move(chunk)});
+      }
+      event_fd.notify();
+    } else if (auto* save_task = std::get_if<SaveTask>(&task)) {
+      storage.save(save_task->pos, save_task->chunk);
+    }
+  }
+}
+
+void World::process_completed_chunks() {
+  std::vector<CompletedChunk> ready;
+  {
+    std::lock_guard lock(completed_mutex);
+    ready.swap(completed_chunks);
+  }
+
+  for (auto& item : ready) {
+    pending_chunks.erase(item.pos);
+    loaded_chunks.emplace(item.pos, std::move(item.chunk));
+    if (on_chunk_ready) {
+      on_chunk_ready(item.pos);
+    }
   }
 }
 

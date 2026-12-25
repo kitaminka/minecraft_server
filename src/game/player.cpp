@@ -78,18 +78,34 @@ void Player::update_chunks(world::World& world, int view_distance) {
         continue;
       }
 
-      const world::Chunk& chunk = world.get_chunk(cx, cz);
-      world::EncodedChunk encoded = world::World::encode_chunk(chunk);
-      clientbound::ChunkData chunk_packet{.chunk_x = cx,
-                                          .chunk_z = cz,
-                                          .all_sections = true,
-                                          .sections_mask = encoded.sections_mask,
-                                          .data = std::move(encoded.data),
-                                          .block_entity_count = 0};
-      session.send_packet(chunk_packet);
-      loaded_chunks.insert(pos);
+      if (const world::Chunk* chunk = world.get_loaded_chunk(pos)) {
+        send_chunk(pos, *chunk);
+      } else {
+        world.request_chunk(pos);
+      }
     }
   }
+}
+
+bool Player::needs_chunk(world::ChunkPos pos, int view_distance) const {
+  if (!last_chunk_pos.has_value() || loaded_chunks.contains(pos)) {
+    return false;
+  }
+
+  world::ChunkPos center = to_chunk_pos(location.x, location.z);
+  return std::abs(pos.x - center.x) <= view_distance && std::abs(pos.z - center.z) <= view_distance;
+}
+
+void Player::send_chunk(world::ChunkPos pos, const world::Chunk& chunk) {
+  world::EncodedChunk encoded = world::World::encode_chunk(chunk);
+  clientbound::ChunkData chunk_packet{.chunk_x = pos.x,
+                                      .chunk_z = pos.z,
+                                      .all_sections = true,
+                                      .sections_mask = encoded.sections_mask,
+                                      .data = std::move(encoded.data),
+                                      .block_entity_count = 0};
+  session.send_packet(chunk_packet);
+  loaded_chunks.insert(pos);
 }
 
 world::ChunkPos Player::to_chunk_pos(double x, double z) {

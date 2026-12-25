@@ -120,3 +120,14 @@ std::optional<Chunk> world::deserialize_chunk(std::span<const uint8_t> data) {
     return std::nullopt;
   }
 }
+
+Chunk Chunk::clone() const {
+  Chunk copy;
+  copy.biomes = biomes;
+  for (std::size_t i = 0; i < sections.size(); i++) {
+    if (sections[i]) {
+      copy.sections[i] = std::make_unique<ChunkSection>(*sections[i]);
+    }
+  }
+  return copy;
+}

@@ -20,6 +20,7 @@ public:
   void add_player(int fd, Player player);
   void spawn_player(int fd);
   void remove_player(int fd);
+  void on_chunk_ready(world::ChunkPos pos);
 
   int32_t get_entity_id_by_fd(int fd);
   Player* get_player_by_fd(int fd);
