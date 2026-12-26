@@ -50,6 +50,34 @@ void World::request_chunk(ChunkPos pos) {
   queue_cv.notify_one();
 }
 
+bool World::set_block(BlockPos pos, uint16_t block_state) {
+  if (pos.y < 0 || pos.y >= MAX_HEIGHT) {
+    return false;
+  }
+
+  ChunkPos chunk_pos{floor_div(pos.x, SECTION_SIZE), floor_div(pos.z, SECTION_SIZE)};
+  auto it = loaded_chunks.find(chunk_pos);
+  if (it == loaded_chunks.end()) {
+    return false;
+  }
+
+  int section_y = pos.y / SECTION_SIZE;
+  auto& section = it->second.sections[section_y];
+  if (!section) {
+    section = std::make_unique<ChunkSection>();
+    section->sky_light.fill(0xF);
+  }
+
+  int lx = pos.x - chunk_pos.x * SECTION_SIZE;
+  int ly = pos.y % SECTION_SIZE;
+  int lz = pos.z - chunk_pos.z * SECTION_SIZE;
+  int index = ly * SECTION_SIZE * SECTION_SIZE + lz * SECTION_SIZE + lx;
+  section->blocks[index] = block_state;
+
+  save_chunk(chunk_pos);
+  return true;
+}
+
 void World::save_chunk(ChunkPos pos) {
   if (auto it = loaded_chunks.find(pos); it != loaded_chunks.end()) {
     {

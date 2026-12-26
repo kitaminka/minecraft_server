@@ -67,6 +67,18 @@ void PlayerManager::handle_packet(int fd, int packet_id, ByteReader& reader) {
   case serverbound::PlayerPositionAndLook::ID:
     handle_movement(player, packet_id, reader);
     break;
+  case serverbound::PlayerDigging::ID:
+    handle_player_digging(reader);
+    break;
+  case serverbound::PlayerBlockPlacement::ID:
+    handle_player_block_placement(player, reader);
+    break;
+  case serverbound::HeldItemChange::ID:
+    player->handle_held_item_change(reader);
+    break;
+  case serverbound::CreativeInventoryAction::ID:
+    player->handle_creative_inventory_action(reader);
+    break;
   }
 }
 
@@ -112,6 +124,57 @@ void PlayerManager::handle_movement(Player* player, int packet_id, ByteReader& r
 
   clientbound::EntityHeadLook head_packet{.entity_id = player->get_entity_id(), .head_yaw = new_location.yaw};
   broadcast(head_packet, player->get_entity_id());
+}
+
+void PlayerManager::handle_player_digging(ByteReader& reader) {
+  auto packet = serverbound::PlayerDigging::read(reader);
+  if (packet.status != 0) {
+    return;
+  }
+
+  if (world.set_block(packet.location, 0)) {
+    broadcast(clientbound::BlockChange{.location = packet.location, .block_id = 0});
+  }
+}
+
+void PlayerManager::handle_player_block_placement(Player* player, ByteReader& reader) {
+  auto packet = serverbound::PlayerBlockPlacement::read(reader);
+  if (packet.hand != 0) {
+    return;
+  }
+
+  uint16_t block_state = player->get_held_block();
+  if (block_state == 0) {
+    return;
+  }
+
+  BlockPos target = packet.location;
+  switch (packet.face) {
+  case 0:
+    target.y -= 1;
+    break;
+  case 1:
+    target.y += 1;
+    break;
+  case 2:
+    target.z -= 1;
+    break;
+  case 3:
+    target.z += 1;
+    break;
+  case 4:
+    target.x -= 1;
+    break;
+  case 5:
+    target.x += 1;
+    break;
+  default:
+    return;
+  }
+
+  if (world.set_block(target, block_state)) {
+    broadcast(clientbound::BlockChange{.location = target, .block_id = block_state});
+  }
 }
 
 void PlayerManager::remove_player(int fd) {

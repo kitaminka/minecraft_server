@@ -18,7 +18,9 @@ public:
   double read_double();
   float read_float();
   bool read_bool();
+  int16_t read_short();
   uint16_t read_unsigned_short();
+  BlockPos read_position();
   std::string read_string(int max_length);
   std::span<const uint8_t> read_bytes(size_t count);
 

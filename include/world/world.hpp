@@ -27,6 +27,7 @@ public:
 
   const Chunk* get_loaded_chunk(ChunkPos pos) const;
   void request_chunk(ChunkPos pos);
+  bool set_block(BlockPos pos, uint16_t block_state);
   void save_chunk(ChunkPos pos);
   void save_all();
   static EncodedChunk encode_chunk(const Chunk& chunk);

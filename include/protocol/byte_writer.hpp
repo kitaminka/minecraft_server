@@ -21,6 +21,7 @@ public:
   void write_float(float value);
   void write_double(double value);
   void write_angle(Angle value);
+  void write_position(BlockPos pos);
   void write_bytes(std::span<const uint8_t> value);
 
 private:

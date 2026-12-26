@@ -5,6 +5,7 @@
 #include "protocol/types.hpp"
 #include "world/chunk.hpp"
 
+#include <array>
 #include <chrono>
 #include <cstdint>
 #include <optional>
@@ -38,6 +39,7 @@ public:
   UUID get_uuid() const;
   std::string get_username() const;
   Location get_location() const;
+  uint16_t get_held_block() const;
 
   template <typename ClientBoundPacket> void send_packet(const ClientBoundPacket& packet) { session.send_packet(packet); }
 
@@ -46,6 +48,8 @@ public:
   void handle_player_position(ByteReader& reader);
   void handle_player_look(ByteReader& reader);
   void handle_player_position_and_look(ByteReader& reader);
+  void handle_held_item_change(ByteReader& reader);
+  void handle_creative_inventory_action(ByteReader& reader);
 
 private:
   static constexpr int KEEP_ALIVE_SECONDS = 30;
@@ -55,6 +59,8 @@ private:
   UUID uuid;
 
   Location location;
+  std::array<uint16_t, 9> hotbar_blocks{};
+  uint8_t held_slot{0};
 
   std::optional<world::ChunkPos> last_chunk_pos;
   std::unordered_set<world::ChunkPos, world::ChunkPosHash> loaded_chunks;

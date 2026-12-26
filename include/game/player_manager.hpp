@@ -35,6 +35,8 @@ public:
   void handle_player_position_and_look(Player* player, ByteReader& reader);
 
   void handle_movement(Player* player, int packet_id, ByteReader& reader);
+  void handle_player_digging(ByteReader& reader);
+  void handle_player_block_placement(Player* player, ByteReader& reader);
 
   std::vector<clientbound::PlayerListItem::AddPlayer::Entry> get_player_list();
 

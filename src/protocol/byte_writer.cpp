@@ -42,6 +42,13 @@ void ByteWriter::write_angle(Angle value) {
   write_byte(angle);
 }
 
+void ByteWriter::write_position(BlockPos pos) {
+  uint64_t encoded = ((static_cast<uint64_t>(pos.x) & 0x3FFFFFF) << 38) |
+                     ((static_cast<uint64_t>(pos.y) & 0xFFF) << 26) |
+                     (static_cast<uint64_t>(pos.z) & 0x3FFFFFF);
+  write_long(static_cast<int64_t>(encoded));
+}
+
 // Big-endian write
 void ByteWriter::write_be(uint64_t value, int byte_count) {
   for (int i = (byte_count - 1) * 8; i >= 0; i -= 8) {

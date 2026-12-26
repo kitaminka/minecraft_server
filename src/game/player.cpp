@@ -116,6 +116,7 @@ int32_t Player::get_entity_id() const { return entity_id; }
 UUID Player::get_uuid() const { return uuid; }
 std::string Player::get_username() const { return username; }
 Player::Location Player::get_location() const { return location; }
+uint16_t Player::get_held_block() const { return hotbar_blocks[held_slot]; }
 
 void Player::handle_keep_alive(ByteReader& reader) {
   if (keep_alive_replied) {
@@ -156,6 +157,27 @@ void Player::handle_player_position_and_look(ByteReader& reader) {
   location.z = packet.z;
   location.yaw = packet.yaw;
   location.pitch = packet.pitch;
+}
+
+void Player::handle_held_item_change(ByteReader& reader) {
+  auto packet = serverbound::HeldItemChange::read(reader);
+  if (packet.slot >= 0 && packet.slot < static_cast<int16_t>(hotbar_blocks.size())) {
+    held_slot = static_cast<uint8_t>(packet.slot);
+  }
+}
+
+void Player::handle_creative_inventory_action(ByteReader& reader) {
+  auto packet = serverbound::CreativeInventoryAction::read(reader);
+  if (packet.slot < 36 || packet.slot > 44) {
+    return;
+  }
+
+  std::size_t index = static_cast<std::size_t>(packet.slot - 36);
+  if (packet.item_id > 0 && packet.item_id < 256) {
+    hotbar_blocks[index] = static_cast<uint16_t>((packet.item_id << 4) | (packet.item_damage & 0xF));
+  } else {
+    hotbar_blocks[index] = 0;
+  }
 }
 
 int64_t Player::to_timestamp(std::chrono::steady_clock::time_point time) {

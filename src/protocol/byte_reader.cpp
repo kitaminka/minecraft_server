@@ -67,7 +67,16 @@ uint64_t ByteReader::read_be(int byte_count) {
 
 int32_t ByteReader::read_int() { return static_cast<int32_t>(read_be(sizeof(int32_t))); }
 
+int16_t ByteReader::read_short() { return static_cast<int16_t>(read_be(sizeof(int16_t))); }
+
 uint16_t ByteReader::read_unsigned_short() { return static_cast<uint16_t>(read_be(sizeof(uint16_t))); }
+
+BlockPos ByteReader::read_position() {
+  int64_t val = read_long();
+  return {.x = static_cast<int32_t>(val >> 38),
+          .y = static_cast<int32_t>((val << 26) >> 52),
+          .z = static_cast<int32_t>((val << 38) >> 38)};
+}
 
 int64_t ByteReader::read_long() { return static_cast<int64_t>(read_be(sizeof(int64_t))); }
 

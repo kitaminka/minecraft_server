@@ -61,6 +61,66 @@ struct PlayerPositionAndLook {
             .on_ground = reader.read_bool()};
   }
 };
+
+struct PlayerDigging {
+  static constexpr VarInt ID = 0x14;
+
+  VarInt status{0};
+  BlockPos location;
+  uint8_t face{0};
+
+  static PlayerDigging read(ByteReader& reader) {
+    return {.status = reader.read_varint(), .location = reader.read_position(), .face = reader.read_byte()};
+  }
+};
+
+struct HeldItemChange {
+  static constexpr VarInt ID = 0x1A;
+
+  int16_t slot{0};
+
+  static HeldItemChange read(ByteReader& reader) { return {.slot = reader.read_short()}; }
+};
+
+struct CreativeInventoryAction {
+  static constexpr VarInt ID = 0x1B;
+
+  int16_t slot{0};
+  int16_t item_id{-1};
+  uint8_t item_count{0};
+  int16_t item_damage{0};
+
+  static CreativeInventoryAction read(ByteReader& reader) {
+    CreativeInventoryAction packet;
+    packet.slot = reader.read_short();
+    packet.item_id = reader.read_short();
+    if (packet.item_id != -1) {
+      packet.item_count = reader.read_byte();
+      packet.item_damage = reader.read_short();
+    }
+    return packet;
+  }
+};
+
+struct PlayerBlockPlacement {
+  static constexpr VarInt ID = 0x1F;
+
+  BlockPos location;
+  VarInt face{0};
+  VarInt hand{0};
+  float cursor_x{0};
+  float cursor_y{0};
+  float cursor_z{0};
+
+  static PlayerBlockPlacement read(ByteReader& reader) {
+    return {.location = reader.read_position(),
+            .face = reader.read_varint(),
+            .hand = reader.read_varint(),
+            .cursor_x = reader.read_float(),
+            .cursor_y = reader.read_float(),
+            .cursor_z = reader.read_float()};
+  }
+};
 }
 
 namespace clientbound {
@@ -313,6 +373,18 @@ struct EntityHeadLook {
   void write(ByteWriter& writer) const {
     writer.write_varint(entity_id);
     writer.write_angle(head_yaw);
+  }
+};
+
+struct BlockChange {
+  static constexpr VarInt ID = 0x0B;
+
+  BlockPos location;
+  VarInt block_id{0};
+
+  void write(ByteWriter& writer) const {
+    writer.write_position(location);
+    writer.write_varint(block_id);
   }
 };
 }
