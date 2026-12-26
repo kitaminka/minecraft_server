@@ -16,8 +16,8 @@
 using namespace world;
 
 World::World(std::filesystem::path regions_dir, Epoll& epoll, std::function<void(ChunkPos)> on_chunk_ready)
-    : storage(std::move(regions_dir)), on_chunk_ready(std::move(on_chunk_ready)),
-      event_fd(epoll, [this]() { process_completed_chunks(); }), worker([this]() { worker_loop(); }) {}
+    : storage(std::move(regions_dir)), on_chunk_ready(std::move(on_chunk_ready)), event_fd(epoll, [this]() { process_completed_chunks(); }),
+      worker([this]() { worker_loop(); }) {}
 
 World::~World() {
   {

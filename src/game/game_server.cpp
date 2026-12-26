@@ -15,9 +15,8 @@
 #include <filesystem>
 
 GameServer::GameServer(const config::ServerConfig& config, Epoll& epoll)
-    : config(config),
-      world(std::filesystem::read_symlink("/proc/self/exe").parent_path() / "world" / "regions", epoll,
-            [this](world::ChunkPos pos) { player_manager.on_chunk_ready(pos); }),
+    : config(config), world(std::filesystem::read_symlink("/proc/self/exe").parent_path() / "world" / "regions", epoll,
+                            [this](world::ChunkPos pos) { player_manager.on_chunk_ready(pos); }),
       player_manager(world, config.get_data().view_distance),
       keep_alive_timer(epoll, std::chrono::milliseconds(5000), [this]() { keep_alive_callback(); }) {}
 

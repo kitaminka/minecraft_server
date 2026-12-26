@@ -80,3 +80,19 @@ target_link_libraries(ms_world
 target_link_libraries(minecraft_server
     PRIVATE ms_game ms_network ms_io ms_protocol ms_config
 )
+
+include(CTest)
+if(BUILD_TESTING)
+    find_package(GTest REQUIRED)
+    include(GoogleTest)
+
+    add_executable(ms_tests
+        tests/byte_codec_test.cpp
+    )
+
+    target_link_libraries(ms_tests
+        PRIVATE GTest::gtest_main ms_protocol
+    )
+
+    gtest_discover_tests(ms_tests)
+endif()
