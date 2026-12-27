@@ -91,6 +91,7 @@ if(BUILD_TESTING)
         tests/unique_fd_test.cpp
         tests/chunk_test.cpp
         tests/chunk_storage_test.cpp
+        tests/world_encode_test.cpp
     )
 
     target_link_libraries(ms_tests
