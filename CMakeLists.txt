@@ -88,10 +88,13 @@ if(BUILD_TESTING)
 
     add_executable(ms_tests
         tests/byte_codec_test.cpp
+        tests/unique_fd_test.cpp
+        tests/chunk_test.cpp
+        tests/chunk_storage_test.cpp
     )
 
     target_link_libraries(ms_tests
-        PRIVATE GTest::gtest_main ms_protocol
+        PRIVATE GTest::gtest_main ms_protocol ms_io ms_world
     )
 
     gtest_discover_tests(ms_tests)
