@@ -67,6 +67,6 @@ private:
 
   void worker_loop();
   void process_completed_chunks();
-  static Chunk generate_chunk(int chunk_x, int chunk_z);
+  static Chunk generate_chunk();
 };
 }

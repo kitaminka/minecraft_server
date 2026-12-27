@@ -5,15 +5,24 @@
 #include "world/chunk.hpp"
 #include "world/constants.hpp"
 
-#include <bitset>
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
-#include <iostream>
 #include <memory>
 #include <utility>
 #include <vector>
 
 using namespace world;
+
+namespace {
+constexpr uint16_t BLOCK_AIR = 0x00;
+constexpr uint16_t BLOCK_STONE = 0x10; // Block ID 1, metadata 0
+constexpr uint16_t BLOCK_GRASS = 0x20; // Block ID 2, metadata 0
+constexpr uint16_t BLOCK_DIRT = 0x30;  // Block ID 3, metadata 0
+
+constexpr int SURFACE_HEIGHT = 31;
+constexpr int DIRT_DEPTH = 3;
+}
 
 World::World(std::filesystem::path regions_dir, Epoll& epoll, std::function<void(ChunkPos)> on_chunk_ready)
     : storage(std::move(regions_dir)), on_chunk_ready(std::move(on_chunk_ready)), event_fd(epoll, [this]() { process_completed_chunks(); }),
@@ -116,7 +125,7 @@ void World::worker_loop() {
         if (std::optional<Chunk> loaded = storage.load(load_task->pos)) {
           return std::move(*loaded);
         }
-        Chunk generated = generate_chunk(load_task->pos.x, load_task->pos.z);
+        Chunk generated = generate_chunk();
         storage.save(load_task->pos, generated);
         return generated;
       }();
@@ -148,17 +157,32 @@ void World::process_completed_chunks() {
   }
 }
 
-Chunk World::generate_chunk(int chunk_x, int chunk_z) {
+Chunk World::generate_chunk() {
   Chunk chunk;
 
-  chunk.sections[0] = std::make_unique<ChunkSection>();
-  chunk.sections[1] = std::make_unique<ChunkSection>();
-  chunk.sections[2] = std::make_unique<ChunkSection>();
+  constexpr int GENERATED_SECTIONS = 3;
+  for (int section_y = 0; section_y < GENERATED_SECTIONS; section_y++) {
+    chunk.sections[section_y] = std::make_unique<ChunkSection>();
+    ChunkSection& section = *chunk.sections[section_y];
+    const int section_base_y = section_y * SECTION_SIZE;
 
-  chunk.sections[0]->blocks.fill(0x20); // Grass Block
-  chunk.sections[1]->blocks.fill(0x20); // Grass Block
-  chunk.sections[2]->sky_light.fill(0xF);
-  chunk.sections[1]->sky_light.fill(0xF);
+    for (int ly = 0; ly < SECTION_SIZE; ly++) {
+      const int y = section_base_y + ly;
+      const int layer_start = ly * SECTION_SIZE * SECTION_SIZE;
+      const int layer_end = layer_start + SECTION_SIZE * SECTION_SIZE;
+
+      if (y > SURFACE_HEIGHT) {
+        std::fill(section.blocks.begin() + layer_start, section.blocks.begin() + layer_end, BLOCK_AIR);
+        std::fill(section.sky_light.begin() + layer_start, section.sky_light.begin() + layer_end, 0xF);
+      } else if (y == SURFACE_HEIGHT) {
+        std::fill(section.blocks.begin() + layer_start, section.blocks.begin() + layer_end, BLOCK_GRASS);
+      } else if (y >= SURFACE_HEIGHT - DIRT_DEPTH) {
+        std::fill(section.blocks.begin() + layer_start, section.blocks.begin() + layer_end, BLOCK_DIRT);
+      } else {
+        std::fill(section.blocks.begin() + layer_start, section.blocks.begin() + layer_end, BLOCK_STONE);
+      }
+    }
+  }
 
   return chunk;
 }
