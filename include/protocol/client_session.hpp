@@ -43,7 +43,7 @@ public:
     send_raw(outgoing);
   }
 
-  void close();
+  void close(bool after_writing = false);
 
 private:
   State state{State::Handshaking};

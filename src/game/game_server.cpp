@@ -25,6 +25,14 @@ void GameServer::keep_alive_callback() {
 }
 
 bool GameServer::login_player(ClientSession& session, std::string_view username) {
+  int max_players = config.get_data().max_players;
+  if (player_manager.get_player_count() >= max_players) {
+    logger::info("Rejected player {}: server is full ({} max)", username, max_players);
+    nlohmann::json reason = {{"text", "Server is full"}};
+    session.send_packet(clientbound::Disconnect{.reason = reason.dump()});
+    return false;
+  }
+
   UUID uuid = username_to_uuid(username);
 
   std::string uuid_str = uuid_to_str(uuid);

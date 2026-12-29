@@ -20,7 +20,7 @@ std::size_t ChunkPosHash::operator()(const ChunkPos& pos) const noexcept {
 
 /*
 Format:
-  uint8_t version = 1
+  uint8_t version = 0
   uint8_t compression = 0
   uint16_t section_mask
   uint8_t biomes[256]

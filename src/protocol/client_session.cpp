@@ -167,7 +167,7 @@ void ClientSession::handle_login_start(ByteReader& reader) {
     state = State::Play;
     callbacks.on_play_start(get_fd());
   } else {
-    close();
+    close(true);
   }
 }
 
@@ -175,4 +175,4 @@ void ClientSession::send_raw(std::span<uint8_t> outgoing) { connection.send(outg
 
 int ClientSession::get_fd() { return connection.ufd.get_fd(); }
 
-void ClientSession::close() { connection.close(); }
+void ClientSession::close(bool after_writing) { connection.close(after_writing); }

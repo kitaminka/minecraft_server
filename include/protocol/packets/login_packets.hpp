@@ -17,6 +17,14 @@ struct LoginStart {
 }
 
 namespace clientbound {
+struct Disconnect {
+  static constexpr VarInt ID = 0x00;
+
+  std::string reason;
+
+  void write(ByteWriter& writer) const { writer.write_string(reason); }
+};
+
 struct LoginSuccess {
   static constexpr VarInt ID = 0x02;
 
