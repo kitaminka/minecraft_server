@@ -182,9 +182,16 @@ void PlayerManager::remove_player(int fd) {
   if (!player)
     return;
 
+  int32_t entity_id = player->get_entity_id();
+
   clientbound::PlayerListItem::RemovePlayer remove_player_packet;
   remove_player_packet.players.push_back(player->get_uuid());
-  players.erase(player->get_entity_id());
+
+  clientbound::DestroyEntities destroy_entities_packet;
+  destroy_entities_packet.entity_ids.push_back(entity_id);
+
+  players.erase(entity_id);
+  broadcast(destroy_entities_packet);
   broadcast(remove_player_packet);
   fd_to_entity_id.erase(fd);
 }

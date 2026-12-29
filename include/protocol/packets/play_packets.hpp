@@ -301,6 +301,19 @@ struct SpawnPlayer {
   }
 };
 
+struct DestroyEntities {
+  static constexpr VarInt ID = 0x32;
+
+  std::vector<VarInt> entity_ids;
+
+  void write(ByteWriter& writer) const {
+    writer.write_varint(entity_ids.size());
+    for (VarInt entity_id : entity_ids) {
+      writer.write_varint(entity_id);
+    }
+  }
+};
+
 struct EntityRelativeMove {
   static constexpr VarInt ID = 0x26;
 
